@@ -51,6 +51,7 @@ import { ExpensesSection } from "../components/expenses/ExpensesSection";
 import { ClassScheduleSection } from "../components/classes/ClassScheduleSection";
 import { SidebarNav } from "../components/dashboard/SidebarNav";
 import { buildFilteredNavigation } from "../components/dashboard/navigationConfig";
+import { ProfileScreen } from "./ProfileScreen";
 import {
   ACCENT_COLOR_STORAGE_KEY,
   DASHBOARD_ACCENT_PRESETS,
@@ -497,6 +498,14 @@ export const DashboardScreen: React.FC = () => {
 
     if (currentPath === "/settings" || currentPath.startsWith("/settings/")) {
       return renderSettingsPage();
+    }
+
+    if (currentPath === "/profile" || currentPath.startsWith("/profile/")) {
+      return (
+        <SectionErrorBoundary title="Account Settings">
+          <ProfileScreen embedded={true} />
+        </SectionErrorBoundary>
+      );
     }
 
     if (currentPath.startsWith("/my-clients")) {
@@ -983,11 +992,13 @@ export const DashboardScreen: React.FC = () => {
     user?.full_name || user?.email?.split("@")[0] || "User";
 
   const activeNavLabel =
-    userRoleNav.find(
-      (n) =>
-        currentPath === n.path ||
-        (n.path !== "/dashboard" && currentPath.startsWith(n.path + "/"))
-    )?.label || "Overview";
+    currentPath === "/profile" || currentPath.startsWith("/profile/")
+      ? "Profile"
+      : userRoleNav.find(
+          (n) =>
+            currentPath === n.path ||
+            (n.path !== "/dashboard" && currentPath.startsWith(n.path + "/"))
+        )?.label || "Overview";
 
   return (
     <div

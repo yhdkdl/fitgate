@@ -148,4 +148,30 @@ describe("Dashboard Redesign, Collapsible Sidebar, Theme & Settings Split", () =
       ).toBeInTheDocument();
     });
   });
+
+  it("renders /profile inside the DashboardScreen shell preserving theme and accent state", async () => {
+    localStorage.setItem("fitgate_theme_mode", "dark");
+    localStorage.setItem("fitgate_accent_color", "#10B981");
+    const auth = makeOwnerContext();
+
+    const { container } = render(
+      <MemoryRouter initialEntries={["/profile"]}>
+        <AuthContext.Provider value={auth}>
+          <Routes>
+            <Route path="/*" element={<DashboardScreen />} />
+          </Routes>
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+
+    const rootEl = container.firstChild as HTMLElement;
+    expect(rootEl.className).toContain("theme-dark");
+    expect(rootEl.style.getPropertyValue("--brand-accent")).toBe("#10B981");
+
+    await waitFor(() => {
+      expect(screen.getByText("Account Settings")).toBeInTheDocument();
+    });
+    expect(screen.getByText(/Welcome Back, Abebe Owner/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Back to Dashboard/i)).not.toBeInTheDocument();
+  });
 });
