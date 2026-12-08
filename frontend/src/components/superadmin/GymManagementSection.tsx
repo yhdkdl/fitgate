@@ -22,6 +22,8 @@ import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { FormField } from "../ui/FormField";
 import { Input } from "../ui/Input";
+import { GymRowActionsMenu } from "./GymRowActionsMenu";
+import { AlertOctagon, Building2, DollarSign, PauseCircle } from "lucide-react";
 import {
   filterPhoneInput,
   focusFirstInvalidField,
@@ -90,41 +92,53 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
 
   // Filters state
   const [statusFilter, setStatusFilter] = useState<
-    "all" | "active" | "lapsed" | "suspended" | "terminated" | "awaiting_certificate"
+    | "all"
+    | "active"
+    | "lapsed"
+    | "suspended"
+    | "terminated"
+    | "awaiting_certificate"
   >("all");
-  const [tierFilter, setTierFilter] = useState<"all" | "starter" | "growth">("all");
+  const [tierFilter, setTierFilter] = useState<"all" | "starter" | "growth">(
+    "all"
+  );
   const [searchQuery, setSearchQuery] = useState("");
 
   // Overview metrics state
-  const [metrics, setMetrics] = useState<PlatformAnalyticsOverview | null>(null);
+  const [metrics, setMetrics] = useState<PlatformAnalyticsOverview | null>(
+    null
+  );
 
   // Terminate & Reinstate modal states
-  const [terminatingGym, setTerminatingGym] =
-    useState<GymTenantSummary | null>(null);
+  const [terminatingGym, setTerminatingGym] = useState<GymTenantSummary | null>(
+    null
+  );
   const [terminateInput, setTerminateInput] = useState("");
   const [isTerminating, setIsTerminating] = useState(false);
   const [terminateError, setTerminateError] = useState<string | null>(null);
-  const [reinstatingGym, setReinstatingGym] =
-    useState<GymTenantSummary | null>(null);
+  const [reinstatingGym, setReinstatingGym] = useState<GymTenantSummary | null>(
+    null
+  );
   const [reinsetInput, setReinsetInput] = useState("");
   const [isReinstating, setIsReinstating] = useState(false);
   const [reinstateError, setReinstateError] = useState<string | null>(null);
 
   // Suspend & Renew modal states
-  const [suspendingGym, setSuspendingGym] =
-    useState<GymTenantSummary | null>(null);
+  const [suspendingGym, setSuspendingGym] = useState<GymTenantSummary | null>(
+    null
+  );
   const [isSuspending, setIsSuspending] = useState(false);
   const [suspendError, setSuspendError] = useState<string | null>(null);
 
-  const [renewingGym, setRenewingGym] =
-    useState<GymTenantSummary | null>(null);
+  const [renewingGym, setRenewingGym] = useState<GymTenantSummary | null>(null);
   const [renewAmount, setRenewAmount] = useState("12000.00");
   const [renewReference, setRenewReference] = useState("");
   const [isRenewing, setIsRenewing] = useState(false);
   const [renewError, setRenewError] = useState<string | null>(null);
 
   // Edit details modal states
-  const [editingGymDetails, setEditingGymDetails] = useState<GymTenantSummary | null>(null);
+  const [editingGymDetails, setEditingGymDetails] =
+    useState<GymTenantSummary | null>(null);
   const [editName, setEditName] = useState("");
   const [editLocation, setEditLocation] = useState("");
   const [editPublicPhone, setEditPublicPhone] = useState("");
@@ -133,7 +147,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
   const [editContactEmail, setEditContactEmail] = useState("");
   const [isSavingDetails, setIsSavingDetails] = useState(false);
   const [editDetailsError, setEditDetailsError] = useState<string | null>(null);
-  const [editDetailsFieldErrors, setEditDetailsFieldErrors] = useState<Record<string, string>>({});
+  const [editDetailsFieldErrors, setEditDetailsFieldErrors] = useState<
+    Record<string, string>
+  >({});
 
   // Config modal states
   const [selectedGymForConfig, setSelectedGymForConfig] =
@@ -149,8 +165,12 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
   const [paymentGraceDays, setPaymentGraceDays] = useState<number>(7);
   const [subReminderFirst, setSubReminderFirst] = useState<string>("14");
   const [subReminderSecond, setSubReminderSecond] = useState<string>("7");
-  const [subReminderFirstError, setSubReminderFirstError] = useState<string | null>(null);
-  const [subReminderSecondError, setSubReminderSecondError] = useState<string | null>(null);
+  const [subReminderFirstError, setSubReminderFirstError] = useState<
+    string | null
+  >(null);
+  const [subReminderSecondError, setSubReminderSecondError] = useState<
+    string | null
+  >(null);
   const [disabledRoles, setDisabledRoles] = useState<string[]>([]);
   const [savingConfig, setSavingConfig] = useState(false);
   const [configSuccessMsg, setConfigSuccessMsg] = useState<string | null>(null);
@@ -229,7 +249,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
         }
         setEditDetailsFieldErrors(serverErrors);
       } else {
-        setEditDetailsError("Failed to update gym details. Please check your inputs.");
+        setEditDetailsError(
+          "Failed to update gym details. Please check your inputs."
+        );
       }
     } finally {
       setIsSavingDetails(false);
@@ -255,8 +277,12 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
       setPaymentGraceDays(
         cfg.payment_grace_days !== undefined ? cfg.payment_grace_days : 7
       );
-      setDisabledRoles((cfg as { disabled_roles?: string[] }).disabled_roles || []);
-      const [firstSub, secondSub] = getTwoLargestReminderDays(cfg.subscription_reminder_days);
+      setDisabledRoles(
+        (cfg as { disabled_roles?: string[] }).disabled_roles || []
+      );
+      const [firstSub, secondSub] = getTwoLargestReminderDays(
+        cfg.subscription_reminder_days
+      );
       setSubReminderFirst(firstSub || "14");
       setSubReminderSecond(secondSub || "7");
       setSubReminderFirstError(null);
@@ -299,9 +325,10 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
     }
 
     try {
-      const reminderParts = subReminderSecond.trim() !== ""
-        ? [Number(subReminderFirst), Number(subReminderSecond)]
-        : [Number(subReminderFirst)];
+      const reminderParts =
+        subReminderSecond.trim() !== ""
+          ? [Number(subReminderFirst), Number(subReminderSecond)]
+          : [Number(subReminderFirst)];
 
       const payload: Record<string, unknown> = {
         has_trainer_module: hasTrainerModule,
@@ -415,10 +442,7 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
     setIsReinstating(true);
     setReinstateError(null);
     try {
-      await reinstateGym(
-        reinstatingGym.id,
-        reinsetInput.trim().toLowerCase()
-      );
+      await reinstateGym(reinstatingGym.id, reinsetInput.trim().toLowerCase());
       setReinstatingGym(null);
       setReinsetInput("");
       await fetchGyms();
@@ -440,7 +464,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
       if (prefillData.contact_phone)
         setContactPhone(filterPhoneInput(prefillData.contact_phone));
       if (prefillData.public_contact_phone)
-        setPublicContactPhone(filterPhoneInput(prefillData.public_contact_phone));
+        setPublicContactPhone(
+          filterPhoneInput(prefillData.public_contact_phone)
+        );
       else if (prefillData.contact_phone)
         setPublicContactPhone(filterPhoneInput(prefillData.contact_phone));
       if (prefillData.contact_email) {
@@ -455,7 +481,7 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
       if (prefillData.name) {
         proposeSubdomain(prefillData.name)
           .then(setSubdomain)
-          .catch(() => { });
+          .catch(() => {});
       }
     }
   }, [prefillData]);
@@ -466,7 +492,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
       const data = await listGyms();
       setGyms(data);
       if (typeof getPlatformAnalyticsOverview === "function") {
-        getPlatformAnalyticsOverview().then(setMetrics).catch(() => { });
+        getPlatformAnalyticsOverview()
+          .then(setMetrics)
+          .catch(() => {});
       }
     } catch {
       // ignore
@@ -482,11 +510,14 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
   const counts = useMemo(() => {
     return {
       all: gyms.length,
-      active: gyms.filter((g) => g.status === "active" && !g.lapse_flagged_at).length,
+      active: gyms.filter((g) => g.status === "active" && !g.lapse_flagged_at)
+        .length,
       lapsed: gyms.filter((g) => Boolean(g.lapse_flagged_at)).length,
       suspended: gyms.filter((g) => g.status === "suspended").length,
       terminated: gyms.filter((g) => g.status === "terminated").length,
-      awaiting_certificate: gyms.filter((g) => !g.tls_confirmed_at && g.status !== "terminated").length,
+      awaiting_certificate: gyms.filter(
+        (g) => !g.tls_confirmed_at && g.status !== "terminated"
+      ).length,
     };
   }, [gyms]);
 
@@ -741,22 +772,58 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
 
       {/* Platform Analytics Metrics */}
       {metrics && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <Card className="p-4 text-center">
-            <div className="text-2xl font-bold text-success">{metrics.active_gyms}</div>
-            <div className="text-xs text-text-muted mt-1">Active Gyms</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <Card className="p-5 border-l-4 border-l-emerald-500 shadow-sm flex items-start justify-between gap-2">
+            <div>
+              <div className="text-xs font-medium text-text-muted">
+                Active Gyms
+              </div>
+              <div className="text-2xl font-extrabold text-text mt-1">
+                {metrics.active_gyms}
+              </div>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+              <Building2 className="w-5 h-5" />
+            </div>
           </Card>
-          <Card className="p-4 text-center">
-            <div className="text-2xl font-bold text-warning">{metrics.suspended_gyms}</div>
-            <div className="text-xs text-text-muted mt-1">Suspended</div>
+          <Card className="p-5 border-l-4 border-l-amber-500 shadow-sm flex items-start justify-between gap-2">
+            <div>
+              <div className="text-xs font-medium text-text-muted">
+                Suspended
+              </div>
+              <div className="text-2xl font-extrabold text-text mt-1">
+                {metrics.suspended_gyms}
+              </div>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+              <PauseCircle className="w-5 h-5" />
+            </div>
           </Card>
-          <Card className="p-4 text-center">
-            <div className="text-2xl font-bold text-danger">{metrics.terminated_gyms}</div>
-            <div className="text-xs text-text-muted mt-1">Terminated</div>
+          <Card className="p-5 border-l-4 border-l-danger shadow-sm flex items-start justify-between gap-2">
+            <div>
+              <div className="text-xs font-medium text-text-muted">
+                Terminated
+              </div>
+              <div className="text-2xl font-extrabold text-text mt-1">
+                {metrics.terminated_gyms}
+              </div>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-danger/10 text-danger flex items-center justify-center shrink-0">
+              <AlertOctagon className="w-5 h-5" />
+            </div>
           </Card>
-          <Card className="p-4 text-center">
-            <div className="text-2xl font-bold text-primary">ETB {metrics.platform_revenue_etb}</div>
-            <div className="text-xs text-text-muted mt-1">Platform Revenue</div>
+          <Card className="p-5 border-l-4 border-l-primary shadow-sm flex items-start justify-between gap-2">
+            <div>
+              <div className="text-xs font-medium text-text-muted">
+                Platform Revenue
+              </div>
+              <div className="text-2xl font-extrabold text-text mt-1">
+                ETB {metrics.platform_revenue_etb}
+              </div>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <DollarSign className="w-5 h-5" />
+            </div>
           </Card>
         </div>
       )}
@@ -808,7 +875,11 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
               { key: "active", label: "Active", count: counts.active },
               { key: "lapsed", label: "Lapsed", count: counts.lapsed },
               { key: "suspended", label: "Suspended", count: counts.suspended },
-              { key: "terminated", label: "Terminated", count: counts.terminated },
+              {
+                key: "terminated",
+                label: "Terminated",
+                count: counts.terminated,
+              },
               {
                 key: "awaiting_certificate",
                 label: "Awaiting certificate",
@@ -820,12 +891,15 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
               key={filter.key}
               type="button"
               onClick={() => setStatusFilter(filter.key)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${statusFilter === filter.key
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
+                statusFilter === filter.key
                   ? "bg-primary text-white"
                   : "bg-surface-2 text-text-muted hover:text-text hover:bg-surface-2/80"
-                }`}
+              }`}
             >
-              <span>{filter.label} ({filter.count})</span>
+              <span>
+                {filter.label} ({filter.count})
+              </span>
             </button>
           ))}
         </div>
@@ -844,10 +918,11 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                 key={t.key}
                 type="button"
                 onClick={() => setTierFilter(t.key)}
-                className={`px-3 py-1 rounded text-xs font-medium transition-colors ${tierFilter === t.key
+                className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
+                  tierFilter === t.key
                     ? "bg-surface text-primary shadow-sm"
                     : "text-text-muted hover:text-text"
-                  }`}
+                }`}
               >
                 {t.label}
               </button>
@@ -867,8 +942,8 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
       </div>
 
       {/* Gym Tenants Table */}
-      <Card className="bg-surface border-border overflow-hidden p-0">
-        <div className="overflow-x-auto">
+      <Card className="bg-surface border-border overflow-visible p-0 shadow-sm">
+        <div className="overflow-x-auto md:overflow-visible">
           <table className="w-full text-left text-sm text-text">
             <thead className="bg-surface-2 text-text-muted border-b border-border text-xs uppercase font-medium">
               <tr>
@@ -903,7 +978,7 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                   </td>
                 </tr>
               ) : (
-                filteredGyms.map((gym) => (
+                filteredGyms.map((gym, idx) => (
                   <tr
                     key={gym.id}
                     className="hover:bg-surface-2/40 transition-colors"
@@ -930,9 +1005,7 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                     <td className="px-4 py-3">
                       <Badge variant="primary">{gym.tier.toUpperCase()}</Badge>
                     </td>
-                    <td className="px-4 py-3">
-                      {getStatusDisplay(gym)}
-                    </td>
+                    <td className="px-4 py-3">{getStatusDisplay(gym)}</td>
                     <td className="px-4 py-3">
                       {gym.tls_confirmed_at ? (
                         <span className="inline-flex items-center gap-1.5 text-xs text-success font-medium">
@@ -947,93 +1020,37 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleOpenConfig(gym)}
-                          className="text-xs"
-                        >
-                          Config
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => openEditDetailsModal(gym)}
-                          className="text-xs"
-                        >
-                          Edit details
-                        </Button>
-                        {!gym.tls_confirmed_at && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => handleConfirmTls(gym.id)}
-                            isLoading={confirmingId === gym.id}
-                            className="text-xs"
-                          >
-                            Confirm TLS
-                          </Button>
-                        )}
-                        {gym.status === "active" && (
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() => {
-                              setSuspendingGym(gym);
-                              setSuspendError(null);
-                            }}
-                            className="text-xs"
-                          >
-                            Suspend
-                          </Button>
-                        )}
-                        {gym.status !== "terminated" && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => {
-                              setRenewingGym(gym);
-                              setRenewAmount(
-                                TIER_PRICES[gym.tier] || "12000.00"
-                              );
-                              setRenewReference("");
-                              setRenewError(null);
-                            }}
-                            className="text-xs"
-                          >
-                            Renew
-                          </Button>
-                        )}
-                        {gym.status === "suspended" && (
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() => {
-                              setTerminatingGym(gym);
-                              setTerminateInput("");
-                              setTerminateError(null);
-                            }}
-                            className="text-xs"
-                          >
-                            Terminate
-                          </Button>
-                        )}
-                        {gym.status === "terminated" && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => {
-                              setReinstatingGym(gym);
-                              setReinsetInput("");
-                              setReinstateError(null);
-                            }}
-                            className="text-xs"
-                          >
-                            Reinstate
-                          </Button>
-                        )}
-                      </div>
+                      <GymRowActionsMenu
+                        gym={gym}
+                        openUpward={
+                          filteredGyms.length > 2 &&
+                          idx >= filteredGyms.length - 2
+                        }
+                        confirmingTls={confirmingId === gym.id}
+                        onOpenConfig={handleOpenConfig}
+                        onEditDetails={openEditDetailsModal}
+                        onConfirmTls={handleConfirmTls}
+                        onRenew={(g) => {
+                          setRenewingGym(g);
+                          setRenewAmount(TIER_PRICES[g.tier] || "12000.00");
+                          setRenewReference("");
+                          setRenewError(null);
+                        }}
+                        onSuspend={(g) => {
+                          setSuspendingGym(g);
+                          setSuspendError(null);
+                        }}
+                        onTerminate={(g) => {
+                          setTerminatingGym(g);
+                          setTerminateInput("");
+                          setTerminateError(null);
+                        }}
+                        onReinstate={(g) => {
+                          setReinstatingGym(g);
+                          setReinsetInput("");
+                          setReinstateError(null);
+                        }}
+                      />
                     </td>
                   </tr>
                 ))
@@ -1351,7 +1368,8 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                   Edit Gym Details
                 </h3>
                 <p className="text-xs text-text-muted mt-0.5">
-                  Update public contact and contact person information. Subdomain and owner email are immutable.
+                  Update public contact and contact person information.
+                  Subdomain and owner email are immutable.
                 </p>
               </div>
               <button
@@ -1371,11 +1389,15 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
               <div className="p-3 bg-surface-2 rounded-lg border border-border space-y-1 text-xs">
                 <div className="flex justify-between">
                   <span className="text-text-muted">Subdomain:</span>
-                  <span className="font-mono font-medium text-text">{editingGymDetails.subdomain}.fitgate.et</span>
+                  <span className="font-mono font-medium text-text">
+                    {editingGymDetails.subdomain}.fitgate.et
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-text-muted">Owner email:</span>
-                  <span className="font-medium text-text">{editingGymDetails.owner_email || '—'}</span>
+                  <span className="font-medium text-text">
+                    {editingGymDetails.owner_email || "—"}
+                  </span>
                 </div>
               </div>
 
@@ -1621,10 +1643,12 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
               <div className="space-y-2">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
-                    Gym subscription reminders: remind the Owner this many days before the gym's yearly subscription ends
+                    Gym subscription reminders: remind the Owner this many days
+                    before the gym's yearly subscription ends
                   </label>
                   <p className="text-[11px] text-text-muted">
-                    First reminder is required (1 to 90 days). Second reminder is optional and must be smaller than the first.
+                    First reminder is required (1 to 90 days). Second reminder
+                    is optional and must be smaller than the first.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1645,7 +1669,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                       className="w-full bg-surface-2 border border-border rounded-input px-3 py-2 text-text text-sm focus:outline-none focus:ring-2 focus:ring-primary min-h-[44px]"
                     />
                     {subReminderFirstError && (
-                      <p className="text-xs text-danger mt-1">{subReminderFirstError}</p>
+                      <p className="text-xs text-danger mt-1">
+                        {subReminderFirstError}
+                      </p>
                     )}
                   </div>
                   <div>
@@ -1665,7 +1691,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                       className="w-full bg-surface-2 border border-border rounded-input px-3 py-2 text-text text-sm focus:outline-none focus:ring-2 focus:ring-primary min-h-[44px]"
                     />
                     {subReminderSecondError && (
-                      <p className="text-xs text-danger mt-1">{subReminderSecondError}</p>
+                      <p className="text-xs text-danger mt-1">
+                        {subReminderSecondError}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -1677,7 +1705,8 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                   Role Entitlements
                 </span>
                 <p className="text-[11px] text-text-muted">
-                  Super Admin can disable roles for this gym. Disabled roles cannot log in or be invited.
+                  Super Admin can disable roles for this gym. Disabled roles
+                  cannot log in or be invited.
                 </p>
                 <div className="space-y-2">
                   <label className="flex items-center gap-2 cursor-pointer text-sm text-text">
@@ -1686,7 +1715,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                       checked={!disabledRoles.includes("manager")}
                       onChange={(e) => {
                         if (e.target.checked) {
-                          setDisabledRoles(disabledRoles.filter((r) => r !== "manager"));
+                          setDisabledRoles(
+                            disabledRoles.filter((r) => r !== "manager")
+                          );
                         } else {
                           setDisabledRoles([...disabledRoles, "manager"]);
                         }
@@ -1701,7 +1732,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                       checked={!disabledRoles.includes("reception")}
                       onChange={(e) => {
                         if (e.target.checked) {
-                          setDisabledRoles(disabledRoles.filter((r) => r !== "reception"));
+                          setDisabledRoles(
+                            disabledRoles.filter((r) => r !== "reception")
+                          );
                         } else {
                           setDisabledRoles([...disabledRoles, "reception"]);
                         }
@@ -1716,7 +1749,9 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                       checked={!disabledRoles.includes("trainer")}
                       onChange={(e) => {
                         if (e.target.checked) {
-                          setDisabledRoles(disabledRoles.filter((r) => r !== "trainer"));
+                          setDisabledRoles(
+                            disabledRoles.filter((r) => r !== "trainer")
+                          );
                         } else {
                           setDisabledRoles([...disabledRoles, "trainer"]);
                         }
@@ -1892,11 +1927,7 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
                 >
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  isLoading={isRenewing}
-                >
+                <Button type="submit" variant="primary" isLoading={isRenewing}>
                   Confirm Renewal
                 </Button>
               </div>
@@ -1911,13 +1942,17 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
           <div className="bg-surface border border-border rounded-card w-full max-w-md p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-text mb-2">Reinstate Gym</h3>
             <p className="text-sm text-text-muted mb-4">
-              This will reinstate{" "}
-              <strong>{reinstatingGym.name}</strong> back to suspended status. Type the subdomain{" "}
-              <code className="font-mono text-primary">{reinstatingGym.subdomain}</code>{" "}
+              This will reinstate <strong>{reinstatingGym.name}</strong> back to
+              suspended status. Type the subdomain{" "}
+              <code className="font-mono text-primary">
+                {reinstatingGym.subdomain}
+              </code>{" "}
               to confirm.
             </p>
             {reinstateError && (
-              <Alert variant="danger" className="mb-3 text-sm">{reinstateError}</Alert>
+              <Alert variant="danger" className="mb-3 text-sm">
+                {reinstateError}
+              </Alert>
             )}
             <form onSubmit={handleReinstateGym} className="space-y-4">
               <Input
@@ -1952,15 +1987,21 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
       {terminatingGym && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-surface border border-border rounded-card w-full max-w-md p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-danger mb-2">Terminate Gym</h3>
+            <h3 className="text-lg font-bold text-danger mb-2">
+              Terminate Gym
+            </h3>
             <p className="text-sm text-text-muted mb-4">
-              This will permanently close{" "}
-              <strong>{terminatingGym.name}</strong>. Type the subdomain{" "}
-              <code className="font-mono text-primary">{terminatingGym.subdomain}</code>{" "}
+              This will permanently close <strong>{terminatingGym.name}</strong>
+              . Type the subdomain{" "}
+              <code className="font-mono text-primary">
+                {terminatingGym.subdomain}
+              </code>{" "}
               to confirm.
             </p>
             {terminateError && (
-              <Alert variant="danger" className="mb-3 text-sm">{terminateError}</Alert>
+              <Alert variant="danger" className="mb-3 text-sm">
+                {terminateError}
+              </Alert>
             )}
             <form onSubmit={handleTerminateGym} className="space-y-4">
               <Input
