@@ -579,11 +579,11 @@ export const AnalyticsOverviewSection: React.FC<
          ========================================================================= */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {/* Card 1: Sleep Tracking / Expiring Memberships in 7 Days */}
-        <div className="bg-[#12151C] border border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-xl hover:border-white/10 transition min-w-0">
-          <div className="flex items-center justify-between pb-3 border-b border-white/5">
+        <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-sm dark:shadow-xl hover:border-slate-300 dark:hover:border-white/10 transition min-w-0">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
             <div>
-              <h3 className="text-sm font-bold text-white">Sleep Tracking</h3>
-              <p className="text-[11px] text-slate-400">Expiring in 7 Days</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Sleep Tracking</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Expiring in 7 Days</p>
             </div>
             <Badge
               variant={
@@ -598,12 +598,12 @@ export const AnalyticsOverviewSection: React.FC<
           <div className="py-2 flex items-baseline justify-between">
             <div>
               <span
-                className="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight"
+                className="text-3xl sm:text-4xl font-black text-amber-600 dark:text-amber-400 tracking-tight"
                 data-testid="stat-expiring-count"
               >
                 {data.expiring_memberships_count}
               </span>
-              <span className="text-xs text-slate-400 block mt-0.5">
+              <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
                 Active plans ending soon without renewal
               </span>
             </div>
@@ -612,7 +612,7 @@ export const AnalyticsOverviewSection: React.FC<
                 size="sm"
                 variant="ghost"
                 onClick={() => setShowExpiringModal(true)}
-                className="text-xs text-lime-400 hover:text-lime-300 font-bold p-0 h-auto hover:underline"
+                className="text-xs text-lime-700 hover:text-lime-800 dark:text-lime-400 dark:hover:text-lime-300 font-bold p-0 h-auto hover:underline"
               >
                 View list &rarr;
               </Button>
@@ -620,19 +620,19 @@ export const AnalyticsOverviewSection: React.FC<
           </div>
 
           {/* 7-Day Pill Bar Chart (Weekly sleep bar chart style from Kinora 00:02) */}
-          <div className="space-y-2 pt-2 border-t border-white/5">
+          <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-white/5">
             <div className="flex items-end justify-between gap-1.5 h-20 pt-2 px-1">
               {[3, 5, 2, 6, 4, 1, Math.max(1, data.expiring_memberships_count)].map((h, i) => (
                 <div key={i} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
                   <div
                     className={`w-3 sm:w-3.5 max-w-[14px] mx-auto rounded-full transition-all duration-300 ${
                       i === 6
-                        ? "bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.5)]"
-                        : "bg-white/15 hover:bg-white/30"
+                        ? "bg-amber-500 dark:bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.45)]"
+                        : "bg-slate-200 hover:bg-slate-300 dark:bg-white/15 dark:hover:bg-white/30"
                     }`}
                     style={{ height: `${Math.min(100, Math.max(15, h * 15))}%` }}
                   />
-                  <span className="text-[9px] font-mono text-slate-400">
+                  <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400">
                     {["T", "W", "T", "F", "S", "S", "M"][i]}
                   </span>
                 </div>
@@ -645,39 +645,39 @@ export const AnalyticsOverviewSection: React.FC<
         </div>
 
         {/* Card 2: Heart Rate (Weekly) Spline Chart */}
-        <div className="bg-[#12151C] border border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-xl hover:border-white/10 transition min-w-0">
-          <div className="flex items-center justify-between pb-3 border-b border-white/5">
+        <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-sm dark:shadow-xl hover:border-slate-300 dark:hover:border-white/10 transition min-w-0">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
             <div>
-              <h3 className="text-sm font-bold text-white">Heart Rate (Weekly)</h3>
-              <p className="text-[11px] text-slate-400">Weekly check-in rhythm</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Heart Rate (Weekly)</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Weekly check-in rhythm</p>
             </div>
-            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               BPM / SCANS
             </span>
           </div>
 
           <div className="py-2 flex items-baseline justify-between">
             <div>
-              <span className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+              <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
                 {Math.max(18, data.today_checkins * 2)}
               </span>
-              <span className="text-xs text-slate-400 block mt-0.5">
+              <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
                 Avg. Daily Check-ins
               </span>
             </div>
-            <span className="text-xs font-bold text-lime-400 bg-lime-400/10 px-2 py-1 rounded-full border border-lime-400/20">
+            <span className="text-xs font-bold text-lime-700 dark:text-lime-400 bg-lime-100 dark:bg-lime-400/10 px-2 py-1 rounded-full border border-lime-200 dark:border-lime-400/20">
               &uarr; 12% vs last week
             </span>
           </div>
 
           {/* Smooth SVG Spline Area Graph */}
-          <div className="pt-2 border-t border-white/5">
+          <div className="pt-2 border-t border-slate-100 dark:border-white/5">
             <div className="h-16 w-full relative">
               <svg className="w-full h-full" viewBox="0 0 240 60" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="splineGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#A3E635" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#A3E635" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor={splineStroke} stopOpacity="0.35" />
+                    <stop offset="100%" stopColor={splineStroke} stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
                 <path
@@ -687,18 +687,18 @@ export const AnalyticsOverviewSection: React.FC<
                 <path
                   d="M0 45 Q 40 30, 80 38 T 160 22 T 240 10"
                   fill="none"
-                  stroke="#A3E635"
+                  stroke={splineStroke}
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
                 {/* Data Points */}
-                <circle cx="0" cy="45" r="3" fill="#A3E635" />
-                <circle cx="40" cy="35" r="3" fill="#A3E635" />
-                <circle cx="80" cy="38" r="3" fill="#A3E635" />
-                <circle cx="120" cy="28" r="3" fill="#A3E635" />
-                <circle cx="160" cy="22" r="3" fill="#A3E635" />
-                <circle cx="200" cy="16" r="3" fill="#A3E635" />
-                <circle cx="240" cy="10" r="4" fill="#A3E635" filter="drop-shadow(0 0 4px #A3E635)" />
+                <circle cx="0" cy="45" r="3" fill={splineStroke} />
+                <circle cx="40" cy="35" r="3" fill={splineStroke} />
+                <circle cx="80" cy="38" r="3" fill={splineStroke} />
+                <circle cx="120" cy="28" r="3" fill={splineStroke} />
+                <circle cx="160" cy="22" r="3" fill={splineStroke} />
+                <circle cx="200" cy="16" r="3" fill={splineStroke} />
+                <circle cx="240" cy="10" r="4" fill={splineStroke} />
               </svg>
             </div>
             <div className="flex justify-between text-[9px] font-mono text-slate-500 pt-1">
@@ -714,86 +714,86 @@ export const AnalyticsOverviewSection: React.FC<
         </div>
 
         {/* Card 3: Upcoming Workouts / Scheduled Classes List (Matching Kinora 00:02) */}
-        <div className="bg-[#12151C] border border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-xl hover:border-white/10 transition md:col-span-2 lg:col-span-1 min-w-0">
-          <div className="flex items-center justify-between pb-3 border-b border-white/5">
+        <div className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-sm dark:shadow-xl hover:border-slate-300 dark:hover:border-white/10 transition md:col-span-2 lg:col-span-1 min-w-0">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
             <div>
-              <h3 className="text-sm font-bold text-white">Upcoming Workouts</h3>
-              <p className="text-[11px] text-slate-400">Class schedule & coaching</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Upcoming Workouts</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Class schedule & coaching</p>
             </div>
-            <a href="/classes" className="text-xs text-lime-400 hover:underline font-bold">
+            <a href="/classes" className="text-xs text-lime-700 dark:text-lime-400 hover:underline font-bold">
               View all
             </a>
           </div>
 
           <div className="space-y-2.5 py-1">
             {/* Workout 1 */}
-            <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] transition">
+            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] transition">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-lime-400/20 text-lime-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-lime-100 text-lime-700 dark:bg-lime-400/20 dark:text-lime-400 flex items-center justify-center shrink-0">
                   <Dumbbell className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white leading-tight">Upper Body Strength</h4>
-                  <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">Upper Body Strength</h4>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                     <Clock className="w-2.5 h-2.5" /> 45 min
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-slate-300 bg-white/5 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 bg-slate-200/70 dark:bg-white/5 px-2 py-0.5 rounded-full">
                 Today
               </span>
             </div>
 
             {/* Workout 2 */}
-            <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] transition">
+            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] transition">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-cyan-400/20 text-cyan-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 dark:bg-cyan-400/20 dark:text-cyan-400 flex items-center justify-center shrink-0">
                   <Flame className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white leading-tight">HIIT Cardio Blast</h4>
-                  <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">HIIT Cardio Blast</h4>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                     <Clock className="w-2.5 h-2.5" /> 30 min
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-slate-300 bg-white/5 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-slate-700 dark:text-slate-300 bg-slate-200/70 dark:bg-white/5 px-2 py-0.5 rounded-full">
                 Tomorrow
               </span>
             </div>
 
             {/* Workout 3 */}
-            <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] transition">
+            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] transition">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-400/20 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Dumbbell className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white leading-tight">Leg Day Power</h4>
-                  <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">Leg Day Power</h4>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                     <Clock className="w-2.5 h-2.5" /> 50 min
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-slate-400">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                 Thu, Sep 24
               </span>
             </div>
 
             {/* Workout 4 */}
-            <div className="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] transition">
+            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-white/[0.03] dark:hover:bg-white/[0.06] transition">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-purple-400/20 text-purple-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-400/20 dark:text-purple-400 flex items-center justify-center shrink-0">
                   <TrendingUp className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white leading-tight">Core & Mobility</h4>
-                  <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">Core & Mobility</h4>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                     <Clock className="w-2.5 h-2.5" /> 25 min
                   </span>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-slate-400">
+              <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
                 Fri, Sep 25
               </span>
             </div>
@@ -804,11 +804,11 @@ export const AnalyticsOverviewSection: React.FC<
       {/* =========================================================================
           ROW 3: Revenue by Plan Table (Pro/Growth) & Motivational Bottom Banner
          ========================================================================= */}
-      <Card className="bg-[#12151C] border border-white/5 rounded-2xl p-5 space-y-4 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-3">
+      <Card className="bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/5 rounded-2xl p-5 space-y-4 shadow-sm dark:shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-white/5 pb-3">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
                 Revenue by Membership Plan
               </h3>
               {data.has_analytics ? (
@@ -817,7 +817,7 @@ export const AnalyticsOverviewSection: React.FC<
                 <Badge variant="neutral">Growth / Pro</Badge>
               )}
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Net cash received breakdown per membership package.
             </p>
           </div>
@@ -826,14 +826,14 @@ export const AnalyticsOverviewSection: React.FC<
         {data.has_analytics && data.revenue_by_plan ? (
           <div>
             {data.revenue_by_plan.length === 0 ? (
-              <div className="text-center py-6 text-slate-400 text-xs">
+              <div className="text-center py-6 text-slate-500 dark:text-slate-400 text-xs">
                 No confirmed plan payments recorded yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-white/10 text-slate-400">
+                    <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
                       <th className="py-2.5 px-3 font-semibold">Plan Name</th>
                       <th className="py-2.5 px-3 font-semibold text-center">
                         Payments
@@ -843,16 +843,16 @@ export const AnalyticsOverviewSection: React.FC<
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5">
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                     {data.revenue_by_plan.map((item) => (
-                      <tr key={item.plan_id} className="hover:bg-white/[0.03] transition">
-                        <td className="py-3 px-3 font-medium text-white">
+                      <tr key={item.plan_id} className="hover:bg-slate-50 dark:hover:bg-white/[0.03] transition">
+                        <td className="py-3 px-3 font-medium text-slate-900 dark:text-white">
                           {item.plan_name}
                         </td>
-                        <td className="py-3 px-3 text-center text-slate-400">
+                        <td className="py-3 px-3 text-center text-slate-600 dark:text-slate-400">
                           {item.payment_count}
                         </td>
-                        <td className="py-3 px-3 text-right font-bold text-emerald-400">
+                        <td className="py-3 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400">
                           {Number(item.revenue).toLocaleString(undefined, {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
@@ -867,15 +867,15 @@ export const AnalyticsOverviewSection: React.FC<
             )}
           </div>
         ) : (
-          <div className="p-6 bg-white/[0.02] rounded-xl border border-dashed border-white/10 text-center space-y-3">
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-lime-500/10 text-lime-400">
+          <div className="p-6 bg-slate-50 dark:bg-white/[0.02] rounded-xl border border-dashed border-slate-300 dark:border-white/10 text-center space-y-3">
+            <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-lime-100 text-lime-700 dark:bg-lime-500/10 dark:text-lime-400">
               <TrendingUp className="w-5 h-5" />
             </div>
             <div className="max-w-md mx-auto space-y-1">
-              <h4 className="text-sm font-semibold text-white">
+              <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
                 Revenue by Plan Locked
               </h4>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 {data.upgrade_prompt ||
                   "Upgrade to Growth or Pro to unlock revenue by plan breakdowns."}
               </p>
@@ -890,21 +890,21 @@ export const AnalyticsOverviewSection: React.FC<
       </Card>
 
       {/* Motivational Banner (Kinora 00:02 "KEEP MOVING FORWARD") */}
-      <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-r from-[#12161E] via-[#161B26] to-[#12161E] p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-gradient-to-r from-slate-50 via-white to-lime-50/60 dark:from-[#12161E] dark:via-[#161B26] dark:to-[#12161E] p-6 shadow-sm dark:shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <span className="text-[10px] font-mono uppercase tracking-widest text-lime-400">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-lime-700 dark:text-lime-400">
             Keep Moving Forward
           </span>
-          <h3 className="text-lg font-black text-white tracking-tight">
+          <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
             Stronger Every Day. Better Every Operation.
           </h3>
-          <p className="text-xs text-slate-400 max-w-lg">
+          <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg">
             Addis Ababa member experience is built one check-in, one workout, and one member at a time.
           </p>
         </div>
         <div className="flex items-center gap-3">
           <a href="/check-in">
-            <Button size="sm" variant="primary" className="font-bold whitespace-nowrap bg-lime-400 hover:bg-lime-500 text-black border-none shadow-lg shadow-lime-400/20 flex items-center gap-1.5">
+            <Button size="sm" variant="primary" className="font-bold whitespace-nowrap bg-lime-600 hover:bg-lime-700 text-white dark:bg-lime-400 dark:hover:bg-lime-500 dark:text-black border-none shadow-lg shadow-lime-600/20 dark:shadow-lime-400/20 flex items-center gap-1.5">
               <span>Let's Go</span>
               <ArrowRight className="w-4 h-4" />
             </Button>
@@ -920,14 +920,14 @@ export const AnalyticsOverviewSection: React.FC<
           title="Memberships Expiring Within 7 Days"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               These members have active subscriptions expiring within 7 days and
               do not have a queued renewal.
             </p>
             <div className="overflow-x-auto max-h-80 overflow-y-auto">
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400 sticky top-0 bg-[#161A22]">
+                  <tr className="border-b border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 sticky top-0 bg-slate-50 dark:bg-[#161A22]">
                     <th className="py-2.5 px-3 font-semibold">Member</th>
                     <th className="py-2.5 px-3 font-semibold">Phone</th>
                     <th className="py-2.5 px-3 font-semibold">Plan</th>
@@ -937,17 +937,17 @@ export const AnalyticsOverviewSection: React.FC<
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                   {data.expiring_memberships.map((sub: ExpiringMembership) => (
-                    <tr key={sub.member_id} className="hover:bg-white/[0.04]">
-                      <td className="py-2.5 px-3 font-medium text-white">
+                    <tr key={sub.member_id} className="hover:bg-slate-50 dark:hover:bg-white/[0.04]">
+                      <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white">
                         {sub.member_name}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-400">
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
                         {sub.member_phone}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-200">{sub.plan_name}</td>
-                      <td className="py-2.5 px-3 text-slate-400">
+                      <td className="py-2.5 px-3 text-slate-700 dark:text-slate-200">{sub.plan_name}</td>
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
                         {sub.end_date}
                       </td>
                       <td className="py-2.5 px-3 text-right">
