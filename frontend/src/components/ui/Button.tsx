@@ -26,7 +26,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantStyles = {
     primary:
-      "bg-primary text-white hover:bg-primary-hover active:bg-primary-hover",
+      "bg-primary text-[var(--primary-fg,#ffffff)] hover:bg-primary-hover active:bg-primary-hover",
     secondary: "bg-surface-2 text-text border border-border hover:bg-border/60",
     danger: "bg-danger text-white hover:bg-danger/90",
     ghost: "text-text-muted hover:text-text hover:bg-surface-2",

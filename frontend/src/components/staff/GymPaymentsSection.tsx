@@ -225,12 +225,12 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
               fontSize: "18px",
               fontWeight: "bold",
               margin: 0,
-              color: "#f8fafc",
+              color: "var(--text)",
             }}
           >
             Gym Payments & Revenue
           </h2>
-          <p style={{ fontSize: "13px", color: "#94a3b8", margin: "4px 0 0" }}>
+          <p style={{ fontSize: "13px", color: "var(--text-muted)", margin: "4px 0 0" }}>
             Audit payment records, bank transfers, confirmed receipts, and
             revenue totals.
           </p>
@@ -241,9 +241,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
               type="button"
               onClick={() => setShowExportModal(true)}
               style={{
-                backgroundColor: "#334155",
-                color: "#ffffff",
-                border: "1px solid #475569",
+                backgroundColor: "var(--surface-2)",
+                color: "var(--text)",
+                border: "1px solid var(--border)",
                 borderRadius: "6px",
                 padding: "8px 14px",
                 fontSize: "13px",
@@ -304,7 +304,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
           style={{
             display: "flex",
             gap: "8px",
-            borderBottom: "1px solid #334155",
+            borderBottom: "1px solid var(--border)",
             marginBottom: "16px",
           }}
         >
@@ -316,9 +316,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
               border: "none",
               borderBottom:
                 activeTab === "payments"
-                  ? "2px solid #38bdf8"
+                  ? "2px solid var(--primary)"
                   : "2px solid transparent",
-              color: activeTab === "payments" ? "#38bdf8" : "#94a3b8",
+              color: activeTab === "payments" ? "var(--primary)" : "var(--text-muted)",
               padding: "8px 16px",
               fontSize: "14px",
               fontWeight: 600,
@@ -335,9 +335,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
               border: "none",
               borderBottom:
                 activeTab === "unreconciled"
-                  ? "2px solid #38bdf8"
+                  ? "2px solid var(--primary)"
                   : "2px solid transparent",
-              color: activeTab === "unreconciled" ? "#38bdf8" : "#94a3b8",
+              color: activeTab === "unreconciled" ? "var(--primary)" : "var(--text-muted)",
               padding: "8px 16px",
               fontSize: "14px",
               fontWeight: 600,
@@ -375,13 +375,13 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
               justifyContent: "space-between",
               alignItems: "center",
               marginBottom: "14px",
-              backgroundColor: "#1e293b",
+              backgroundColor: "var(--surface)",
               padding: "12px 16px",
               borderRadius: "8px",
-              border: "1px solid #334155",
+              border: "1px solid var(--border)",
             }}
           >
-            <div style={{ fontSize: "13px", color: "#94a3b8" }}>
+            <div style={{ fontSize: "13px", color: "var(--text-muted)" }}>
               Verify pending transfers against your bank statement. Transfers
               older than 7 days will be flagged.
             </div>
@@ -409,21 +409,22 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
           </div>
 
           {unreconciledLoading ? (
-            <div style={{ color: "#94a3b8", padding: "20px 0" }}>
+            <div style={{ color: "var(--text-muted)", padding: "20px 0" }}>
               Loading unreconciled transfers...
             </div>
           ) : unreconciledError ? (
-            <div style={{ color: "#f87171", padding: "20px 0" }}>
+            <div style={{ color: "var(--danger)", padding: "20px 0" }}>
               {unreconciledError}
             </div>
           ) : unreconciled.length === 0 ? (
             <div
               style={{
-                backgroundColor: "#1e293b",
+                backgroundColor: "var(--surface)",
+                border: "1px solid var(--border)",
                 padding: "32px",
                 textAlign: "center",
                 borderRadius: "8px",
-                color: "#94a3b8",
+                color: "var(--text-muted)",
               }}
             >
               🎉 All bank transfers are reconciled!
@@ -431,10 +432,10 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
           ) : (
             <div
               style={{
-                backgroundColor: "#1e293b",
+                backgroundColor: "var(--surface)",
                 borderRadius: "8px",
                 overflowX: "auto",
-                border: "1px solid #334155",
+                border: "1px solid var(--border)",
               }}
             >
               <table
@@ -448,9 +449,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                 <thead>
                   <tr
                     style={{
-                      borderBottom: "1px solid #334155",
-                      color: "#94a3b8",
-                      backgroundColor: "#0f172a",
+                      borderBottom: "1px solid var(--border)",
+                      color: "var(--text-muted)",
+                      backgroundColor: "var(--surface-2)",
                     }}
                   >
                     <th style={{ padding: "12px 16px", width: "36px" }}>
@@ -480,8 +481,8 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                     <tr
                       key={t.id}
                       style={{
-                        borderBottom: "1px solid #334155",
-                        color: "#f8fafc",
+                        borderBottom: "1px solid var(--border)",
+                        color: "var(--text)",
                       }}
                     >
                       <td style={{ padding: "12px 16px" }}>
@@ -516,9 +517,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                               })
                             }
                             style={{
-                              backgroundColor: "#334155",
-                              color: "#38bdf8",
-                              border: "1px solid #475569",
+                              backgroundColor: "var(--surface-2)",
+                              color: "var(--primary)",
+                              border: "1px solid var(--border)",
                               borderRadius: "4px",
                               padding: "2px 6px",
                               fontSize: "11px",
@@ -545,7 +546,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                         {t.amount_etb} ETB
                       </td>
                       <td style={{ padding: "12px 16px" }}>{t.member_name}</td>
-                      <td style={{ padding: "12px 16px", color: "#94a3b8" }}>
+                      <td style={{ padding: "12px 16px", color: "var(--text-muted)" }}>
                         {t.confirmed_by_name}
                       </td>
                       <td style={{ padding: "12px 16px" }}>
@@ -559,7 +560,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                               background: "transparent",
                               border: "none",
                               fontFamily: "monospace",
-                              color: "#38bdf8",
+                              color: "var(--primary)",
                               fontWeight: 600,
                               cursor: "pointer",
                               textDecoration: "underline",
@@ -638,16 +639,16 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
           >
             <div
               style={{
-                backgroundColor: "#1e293b",
+                backgroundColor: "var(--surface)",
                 borderRadius: "10px",
                 padding: "20px",
-                border: "1px solid #334155",
+                border: "1px solid var(--border)",
               }}
             >
               <div
                 style={{
                   fontSize: "13px",
-                  color: "#94a3b8",
+                  color: "var(--text-muted)",
                   textTransform: "uppercase",
                   letterSpacing: "0.05em",
                 }}
@@ -658,7 +659,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                 style={{
                   fontSize: "26px",
                   fontWeight: "bold",
-                  color: "#34d399",
+                  color: "var(--success)",
                   marginTop: "6px",
                 }}
               >
@@ -667,7 +668,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                   : "0 ETB"}
               </div>
               <div
-                style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}
+                style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}
               >
                 Total from confirmed, non-reversed payments
               </div>
@@ -675,16 +676,16 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
 
             <div
               style={{
-                backgroundColor: "#1e293b",
+                backgroundColor: "var(--surface)",
                 borderRadius: "10px",
                 padding: "20px",
-                border: "1px solid #334155",
+                border: "1px solid var(--border)",
               }}
             >
               <div
                 style={{
                   fontSize: "13px",
-                  color: "#94a3b8",
+                  color: "var(--text-muted)",
                   textTransform: "uppercase",
                   letterSpacing: "0.05em",
                 }}
@@ -695,14 +696,14 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                 style={{
                   fontSize: "26px",
                   fontWeight: "bold",
-                  color: "#38bdf8",
+                  color: "var(--primary)",
                   marginTop: "6px",
                 }}
               >
                 {paymentsData ? paymentsData.count : 0}
               </div>
               <div
-                style={{ fontSize: "12px", color: "#64748b", marginTop: "4px" }}
+                style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "4px" }}
               >
                 Recorded payment records
               </div>
@@ -716,17 +717,17 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
               gap: "12px",
               flexWrap: "wrap",
               marginBottom: "16px",
-              backgroundColor: "#1e293b",
+              backgroundColor: "var(--surface)",
               padding: "12px 16px",
               borderRadius: "8px",
-              border: "1px solid #334155",
+              border: "1px solid var(--border)",
             }}
           >
             <div>
               <label
                 style={{
                   fontSize: "12px",
-                  color: "#94a3b8",
+                  color: "var(--text-muted)",
                   display: "block",
                   marginBottom: "4px",
                 }}
@@ -737,9 +738,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                 value={methodFilter}
                 onChange={(e) => setMethodFilter(e.target.value)}
                 style={{
-                  backgroundColor: "#0f172a",
-                  color: "#f8fafc",
-                  border: "1px solid #475569",
+                  backgroundColor: "var(--surface-2)",
+                  color: "var(--text)",
+                  border: "1px solid var(--border)",
                   borderRadius: "6px",
                   padding: "6px 12px",
                   fontSize: "13px",
@@ -756,7 +757,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
               <label
                 style={{
                   fontSize: "12px",
-                  color: "#94a3b8",
+                  color: "var(--text-muted)",
                   display: "block",
                   marginBottom: "4px",
                 }}
@@ -767,9 +768,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 style={{
-                  backgroundColor: "#0f172a",
-                  color: "#f8fafc",
-                  border: "1px solid #475569",
+                  backgroundColor: "var(--surface-2)",
+                  color: "var(--text)",
+                  border: "1px solid var(--border)",
                   borderRadius: "6px",
                   padding: "6px 12px",
                   fontSize: "13px",
@@ -787,19 +788,20 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
 
           {/* Table */}
           {loading ? (
-            <div style={{ color: "#94a3b8", padding: "20px 0" }}>
+            <div style={{ color: "var(--text-muted)", padding: "20px 0" }}>
               Loading payments...
             </div>
           ) : error ? (
-            <div style={{ color: "#f87171", padding: "20px 0" }}>{error}</div>
+            <div style={{ color: "var(--danger)", padding: "20px 0" }}>{error}</div>
           ) : paymentsData && paymentsData.results.length === 0 ? (
             <div
               style={{
-                backgroundColor: "#1e293b",
+                backgroundColor: "var(--surface)",
+                border: "1px solid var(--border)",
                 padding: "32px",
                 textAlign: "center",
                 borderRadius: "8px",
-                color: "#94a3b8",
+                color: "var(--text-muted)",
               }}
             >
               No payment transactions found.
@@ -807,10 +809,10 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
           ) : (
             <div
               style={{
-                backgroundColor: "#1e293b",
+                backgroundColor: "var(--surface)",
                 borderRadius: "8px",
                 overflowX: "auto",
-                border: "1px solid #334155",
+                border: "1px solid var(--border)",
               }}
             >
               <table
@@ -824,9 +826,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                 <thead>
                   <tr
                     style={{
-                      borderBottom: "1px solid #334155",
-                      color: "#94a3b8",
-                      backgroundColor: "#0f172a",
+                      borderBottom: "1px solid var(--border)",
+                      color: "var(--text-muted)",
+                      backgroundColor: "var(--surface-2)",
                     }}
                   >
                     <th style={{ padding: "12px 16px" }}>Date</th>
@@ -843,11 +845,11 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                     <tr
                       key={p.id}
                       style={{
-                        borderBottom: "1px solid #334155",
-                        color: "#f8fafc",
+                        borderBottom: "1px solid var(--border)",
+                        color: "var(--text)",
                         backgroundColor:
                           p.is_reversed || p.status === "reversed"
-                            ? "rgba(127, 29, 29, 0.15)"
+                            ? "rgba(220, 38, 38, 0.08)"
                             : "transparent",
                       }}
                     >
@@ -910,8 +912,8 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                                 : "none",
                             color:
                               p.is_reversed || p.status === "reversed"
-                                ? "#94a3b8"
-                                : "#f8fafc",
+                                ? "var(--text-muted)"
+                                : "var(--text)",
                           }}
                         >
                           {p.amount_etb} {p.currency}
@@ -940,10 +942,10 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                               textTransform: "capitalize",
                               color:
                                 p.status === "confirmed"
-                                  ? "#34d399"
+                                  ? "var(--success)"
                                   : p.status === "pending"
-                                    ? "#fbbf24"
-                                    : "#f87171",
+                                    ? "var(--warning)"
+                                    : "var(--danger)",
                             }}
                           >
                             {p.status}
@@ -962,7 +964,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                               background: "transparent",
                               border: "none",
                               fontFamily: "monospace",
-                              color: "#38bdf8",
+                              color: "var(--primary)",
                               fontWeight: 600,
                               cursor: "pointer",
                               textDecoration: "underline",
@@ -1053,20 +1055,20 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
         >
           <div
             style={{
-              backgroundColor: "#1e293b",
+              backgroundColor: "var(--surface)",
               borderRadius: "12px",
               width: "100%",
               maxWidth: "500px",
               padding: "24px",
-              color: "#f8fafc",
-              border: "1px solid #7f1d1d",
+              color: "var(--text)",
+              border: "1px solid var(--danger)",
             }}
           >
             <h3
               style={{
                 fontSize: "18px",
                 fontWeight: "bold",
-                color: "#f87171",
+                color: "var(--danger)",
                 margin: "0 0 8px",
               }}
             >
@@ -1075,7 +1077,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
             <p
               style={{
                 fontSize: "13px",
-                color: "#cbd5e1",
+                color: "var(--text-muted)",
                 lineHeight: "1.5",
                 margin: "0 0 16px",
               }}
@@ -1088,12 +1090,12 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
 
             <div
               style={{
-                backgroundColor: "#0f172a",
+                backgroundColor: "var(--surface-2)",
                 borderRadius: "6px",
                 padding: "12px",
                 fontSize: "13px",
                 marginBottom: "16px",
-                border: "1px solid #334155",
+                border: "1px solid var(--border)",
               }}
             >
               <div>
@@ -1132,7 +1134,7 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                     display: "block",
                     fontSize: "13px",
                     fontWeight: 500,
-                    color: "#cbd5e1",
+                    color: "var(--text)",
                     marginBottom: "6px",
                   }}
                 >
@@ -1148,11 +1150,11 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                   rows={3}
                   style={{
                     width: "100%",
-                    backgroundColor: "#0f172a",
-                    border: "1px solid #475569",
+                    backgroundColor: "var(--surface-2)",
+                    border: "1px solid var(--border)",
                     borderRadius: "6px",
                     padding: "8px 12px",
-                    color: "#f8fafc",
+                    color: "var(--text)",
                     fontSize: "13px",
                     resize: "vertical",
                   }}
@@ -1171,9 +1173,9 @@ export const GymPaymentsSection: React.FC<GymPaymentsSectionProps> = ({
                   onClick={() => setReversingPayment(null)}
                   disabled={reversalLoading}
                   style={{
-                    backgroundColor: "#334155",
-                    color: "#f8fafc",
-                    border: "none",
+                    backgroundColor: "var(--surface-2)",
+                    color: "var(--text)",
+                    border: "1px solid var(--border)",
                     borderRadius: "6px",
                     padding: "9px 16px",
                     fontWeight: 500,

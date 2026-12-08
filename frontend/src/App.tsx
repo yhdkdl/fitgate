@@ -2,6 +2,7 @@ import React from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import { DashboardScreen } from "./screens/DashboardScreen";
 import { ForcedChangePasswordScreen } from "./screens/ForcedChangePasswordScreen";
 import { ForgotPasswordScreen } from "./screens/ForgotPasswordScreen";
@@ -37,7 +38,8 @@ const RootRoute: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
       <Routes>
         {/* Public auth and marketing screens */}
         <Route path="/" element={<RootRoute />} />
@@ -494,7 +496,8 @@ export const App: React.FC = () => {
         {/* Default fallback */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
-    </AuthProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

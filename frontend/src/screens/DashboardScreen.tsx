@@ -46,8 +46,10 @@ import { FitGateMessagesSection } from "../components/owner/FitGateMessagesSecti
 import { OwnerPlatformMessagesCard } from "../components/owner/OwnerPlatformMessagesCard";
 import { ExpensesSection } from "../components/expenses/ExpensesSection";
 import { ClassScheduleSection } from "../components/classes/ClassScheduleSection";
-import { ExternalLink, Search, Flame } from "lucide-react";
+import { ExternalLink, Search } from "lucide-react";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
+import { useOptionalTheme } from "../context/ThemeContext";
 import { getTenantFromHostname } from "../utils/tenant";
 
 interface NavItem {
@@ -139,16 +141,20 @@ const ROLE_HOMES: Record<string, string> = {
   member: "/dashboard",
 };
 
-function getSafeBrandColor(hex?: string | null): string {
-  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) {
-    return "#2563EB";
-  }
+function getRelativeLuminance(hex: string): number {
   const r = parseInt(hex.slice(1, 3), 16) / 255;
   const g = parseInt(hex.slice(3, 5), 16) / 255;
   const b = parseInt(hex.slice(5, 7), 16) / 255;
   const toL = (c: number) =>
     c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  const L = 0.2126 * toL(r) + 0.7152 * toL(g) + 0.0722 * toL(b);
+  return 0.2126 * toL(r) + 0.7152 * toL(g) + 0.0722 * toL(b);
+}
+
+function getSafeBrandColor(hex?: string | null): string {
+  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    return "#2563EB";
+  }
+  const L = getRelativeLuminance(hex);
   const surfaceL = 0.0071; // #0E1626
   const ratio = (Math.max(L, surfaceL) + 0.05) / (Math.min(L, surfaceL) + 0.05);
   if (ratio < 3.0) {
@@ -157,8 +163,22 @@ function getSafeBrandColor(hex?: string | null): string {
   return hex;
 }
 
+function getSafeLightBrandColor(hex: string): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return "#2563EB";
+  const L = getRelativeLuminance(hex);
+  // Ensure at least 3.2:1 contrast against white (#ffffff, L = 1.0)
+  const ratio = (1.0 + 0.05) / (L + 0.05);
+  return ratio >= 3.2 ? hex : "#2563EB";
+}
+
+function getContrastTextOnHex(hex: string): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return "#ffffff";
+  return getRelativeLuminance(hex) > 0.35 ? "#080B0F" : "#ffffff";
+}
+
 export const DashboardScreen: React.FC = () => {
   const { user, dashboardConfig, capabilities, logout } = useAuth();
+  const { isDark } = useOptionalTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const tenant = getTenantFromHostname();
@@ -181,14 +201,21 @@ export const DashboardScreen: React.FC = () => {
 
   const ACCENT_PRESETS = useMemo(() => {
     const presets = [
-      { name: "Neon Lime", hex: "#A3E635" },
-      { name: "Electric Cyan", hex: "#06B6D4" },
-      { name: "Sunset Amber", hex: "#F59E0B" },
-      { name: "Hot Magenta", hex: "#EC4899" },
-      { name: "Royal Violet", hex: "#8B5CF6" },
+      { name: "Neon Lime", hex: "#A3E635", lightHex: "#4D7C0F", lightHoverHex: "#3F6212", darkFg: "#080B0F" },
+      { name: "Electric Cyan", hex: "#06B6D4", lightHex: "#0E7490", lightHoverHex: "#155E75", darkFg: "#080B0F" },
+      { name: "Sunset Amber", hex: "#F59E0B", lightHex: "#B45309", lightHoverHex: "#92400E", darkFg: "#080B0F" },
+      { name: "Hot Magenta", hex: "#EC4899", lightHex: "#BE185D", lightHoverHex: "#9D174D", darkFg: "#ffffff" },
+      { name: "Royal Violet", hex: "#8B5CF6", lightHex: "#6D28D9", lightHoverHex: "#5B21B6", darkFg: "#ffffff" },
     ];
     if (safeBrandColor && !presets.some((p) => p.hex.toLowerCase() === safeBrandColor.toLowerCase())) {
-      presets.unshift({ name: "Gym Brand", hex: safeBrandColor });
+      const lightSafe = getSafeLightBrandColor(safeBrandColor);
+      presets.unshift({
+        name: "Gym Brand",
+        hex: safeBrandColor,
+        lightHex: lightSafe,
+        lightHoverHex: lightSafe,
+        darkFg: getContrastTextOnHex(safeBrandColor),
+      });
     }
     return presets;
   }, [safeBrandColor]);
@@ -201,6 +228,26 @@ export const DashboardScreen: React.FC = () => {
     }
   });
   const [searchQuery, setSearchQuery] = useState("");
+
+  const activePreset = useMemo(() => {
+    return (
+      ACCENT_PRESETS.find((p) => p.hex.toLowerCase() === accentColor.toLowerCase()) ||
+      ACCENT_PRESETS[0]
+    );
+  }, [ACCENT_PRESETS, accentColor]);
+
+  const effectiveAccent = isDark ? activePreset.hex : activePreset.lightHex;
+  const effectiveAccentFg = isDark ? activePreset.darkFg : "#ffffff";
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--brand-accent", activePreset.hex);
+    rootStyle.setProperty("--brand-accent-hover", activePreset.hex);
+    rootStyle.setProperty("--brand-accent-fg", activePreset.darkFg);
+    rootStyle.setProperty("--brand-accent-light", activePreset.lightHex);
+    rootStyle.setProperty("--brand-accent-light-hover", activePreset.lightHoverHex);
+  }, [activePreset]);
 
   const handleSelectAccent = (hex: string) => {
     setAccentColor(hex);
@@ -990,30 +1037,34 @@ export const DashboardScreen: React.FC = () => {
 
   return (
     <div
-      className="theme-dark theme-kinora min-h-screen bg-[#080B0F] text-slate-100 flex flex-col md:flex-row pb-20 md:pb-0 w-full font-sans"
+      className="min-h-screen bg-bg text-text dark:bg-[#080B0F] dark:text-slate-100 flex flex-col md:flex-row pb-20 md:pb-0 w-full font-sans transition-colors duration-200"
       style={{
-        ["--brand-accent" as string]: accentColor,
-        ["--accent-glow" as string]: `${accentColor}33`,
+        ["--brand-accent" as string]: activePreset.hex,
+        ["--brand-accent-hover" as string]: activePreset.hex,
+        ["--brand-accent-fg" as string]: activePreset.darkFg,
+        ["--brand-accent-light" as string]: activePreset.lightHex,
+        ["--brand-accent-light-hover" as string]: activePreset.lightHoverHex,
+        ["--accent-glow" as string]: `${effectiveAccent}33`,
       }}
     >
       {/* Desktop Pinned Left Sidebar (Static across all dashboard screens) */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-white/5 bg-[#0C0F14] shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto justify-between p-4 z-20">
+      <aside className="hidden md:flex flex-col w-64 border-r border-border dark:border-white/5 bg-surface dark:bg-[#0C0F14] shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto justify-between p-4 z-20 transition-colors duration-200">
         <div className="space-y-5">
           {/* Gym / Platform Branding at Top of Sidebar */}
-          <div className="flex items-center gap-3 px-2 pt-1 pb-4 border-b border-white/5">
+          <div className="flex items-center gap-3 px-2 pt-1 pb-4 border-b border-border dark:border-white/5">
             {role === "super_admin" ? (
               <div className="flex items-center gap-2.5">
                 <div
-                  className="w-9 h-9 rounded-xl text-black font-black text-base flex items-center justify-center shadow-lg"
-                  style={{ backgroundColor: accentColor }}
+                  className="w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shadow-md"
+                  style={{ backgroundColor: effectiveAccent, color: effectiveAccentFg }}
                 >
                   FG
                 </div>
                 <div>
-                  <span className="font-extrabold text-base tracking-tight text-white block leading-tight">
+                  <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white block leading-tight">
                     FitGate Platform
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-400">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                     Apex Governance
                   </span>
                 </div>
@@ -1023,14 +1074,14 @@ export const DashboardScreen: React.FC = () => {
                 <img
                   src={gymBranding.logo}
                   alt={`${gymBranding.name || tenant} logo`}
-                  className="w-9 h-9 rounded-xl object-cover border border-white/10"
+                  className="w-9 h-9 rounded-xl object-cover border border-border dark:border-white/10"
                 />
                 <div>
-                  <span className="font-extrabold text-base tracking-tight text-white block leading-tight">
+                  <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white block leading-tight">
                     {gymBranding.name || "FitGate Gym"}
                   </span>
                   {tenant && (
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                       {tenant}.fitgate
                     </span>
                   )}
@@ -1039,19 +1090,20 @@ export const DashboardScreen: React.FC = () => {
             ) : (
               <div className="flex items-center gap-2.5">
                 <div
-                  className="w-9 h-9 rounded-xl font-black text-base flex items-center justify-center text-black shadow-lg"
+                  className="w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shadow-md"
                   style={{
-                    backgroundColor: accentColor,
+                    backgroundColor: effectiveAccent,
+                    color: effectiveAccentFg,
                   }}
                 >
                   {(gymBranding?.name || tenant || "FG").charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <span className="font-extrabold text-base tracking-tight text-white block leading-tight">
+                  <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white block leading-tight">
                     {gymBranding?.name || "FitGate"}
                   </span>
                   {tenant && (
-                    <span className="text-[11px] font-mono text-slate-400">
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                       {tenant}.fitgate
                     </span>
                   )}
@@ -1078,8 +1130,8 @@ export const DashboardScreen: React.FC = () => {
                     key={idx}
                     to={item.path}
                     className={`flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 min-h-[44px] ${isActive
-                      ? "bg-white/[0.08] text-white shadow-xs border border-white/10"
-                      : "text-slate-400 hover:text-white hover:bg-white/[0.03]"
+                      ? "bg-slate-900/[0.06] text-slate-950 border border-slate-200 dark:bg-white/[0.08] dark:text-white dark:border-white/10 shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/[0.03]"
                       }`}
                   >
                     <span>{item.label}</span>
@@ -1087,8 +1139,8 @@ export const DashboardScreen: React.FC = () => {
                       <span
                         className="w-1.5 h-1.5 rounded-full"
                         style={{
-                          backgroundColor: accentColor,
-                          boxShadow: `0 0 8px ${accentColor}`,
+                          backgroundColor: effectiveAccent,
+                          boxShadow: `0 0 8px ${effectiveAccent}`,
                         }}
                       />
                     )}
@@ -1103,61 +1155,29 @@ export const DashboardScreen: React.FC = () => {
                   href="/entry?preview=true"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-300 bg-[#141822] hover:bg-[#1A202E] border border-white/10 rounded-xl transition-colors"
+                  className="flex items-center justify-between px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 dark:text-slate-300 dark:bg-[#141822] dark:hover:bg-[#1A202E] dark:border-white/10 rounded-xl transition-colors"
                 >
                   <span className="flex items-center gap-1.5">
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                     <span>View Landing Page</span>
                   </span>
-                  <span className="text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-slate-300 font-mono">
+                  <span className="text-[10px] bg-slate-200/80 text-slate-700 dark:bg-white/10 px-1.5 py-0.5 rounded dark:text-slate-300 font-mono">
                     Public
                   </span>
                 </a>
               </div>
             )}
-
-            {/* Operations Streak Tracker (Kinora style) */}
-            <div className="pt-3 px-1">
-              <div className="bg-[#12151C] border border-white/5 rounded-xl p-3 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <Flame className="w-3.5 h-3.5" style={{ color: accentColor }} />
-                    Current Streak
-                  </span>
-                  <span className="text-xs font-mono font-bold text-white">
-                    12 Days
-                  </span>
-                </div>
-                <div className="flex items-center justify-between pt-1">
-                  {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-                    <div key={i} className="flex flex-col items-center gap-1">
-                      <span className="text-[9px] font-bold text-slate-500">{d}</span>
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          i < 5 ? "shadow-[0_0_6px]" : "bg-white/10"
-                        }`}
-                        style={
-                          i < 5
-                            ? { backgroundColor: accentColor, color: accentColor }
-                            : {}
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
         {/* User Profile & Logout at Bottom of Sidebar */}
-        <div className="pt-4 border-t border-white/5 px-2 space-y-3">
+        <div className="pt-4 border-t border-border dark:border-white/5 px-2 space-y-3">
           <div className="flex items-center justify-between">
             <div className="min-w-0 pr-2">
-              <span className="text-sm font-bold text-white truncate block">
+              <span className="text-sm font-bold text-slate-900 dark:text-white truncate block">
                 {user?.full_name || user?.email?.split("@")[0]}
               </span>
-              <span className="text-xs text-slate-400 capitalize block">
+              <span className="text-xs text-slate-500 dark:text-slate-400 capitalize block">
                 {user?.role}
               </span>
             </div>
@@ -1167,7 +1187,7 @@ export const DashboardScreen: React.FC = () => {
           <div className="flex items-center gap-2 pt-1">
             <Link
               to="/profile"
-              className="flex-1 inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold bg-white/5 border border-white/10 text-slate-200 rounded-xl hover:bg-white/10 transition min-h-[38px]"
+              className="flex-1 inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold bg-surface-2 border border-border text-slate-700 hover:bg-slate-200/70 dark:bg-white/5 dark:border-white/10 dark:text-slate-200 rounded-xl dark:hover:bg-white/10 transition min-h-[38px]"
             >
               Profile
             </Link>
@@ -1175,7 +1195,7 @@ export const DashboardScreen: React.FC = () => {
               variant="secondary"
               size="sm"
               onClick={handleLogout}
-              className="flex-1 text-xs font-semibold text-slate-400 hover:text-red-400 min-h-[38px] bg-white/5 border-white/10"
+              className="flex-1 text-xs font-semibold text-slate-600 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 min-h-[38px] bg-surface-2 border-border dark:bg-white/5 dark:border-white/10"
             >
               Log out
             </Button>
@@ -1184,49 +1204,52 @@ export const DashboardScreen: React.FC = () => {
       </aside>
 
       {/* Main Workspace: Fills remaining width until the sidebar */}
-      <div className="flex-1 flex flex-col min-w-0 w-full overflow-hidden bg-[#080B0F]">
+      <div className="flex-1 flex flex-col min-w-0 w-full overflow-hidden bg-bg dark:bg-[#080B0F] transition-colors duration-200">
         {/* Top Header Bar across the main workspace */}
-        <header className="border-b border-white/5 bg-[#0C0F14]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3 sticky top-0 z-30 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+        <header className="border-b border-border dark:border-white/5 bg-surface/90 dark:bg-[#0C0F14]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3 sticky top-0 z-30 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap transition-colors duration-200">
           <div className="flex items-center gap-3 min-w-0">
             {/* Mobile view brand display */}
             <div className="md:hidden flex items-center gap-2">
-              <span className="font-extrabold text-base tracking-tight text-white truncate max-w-[150px]">
+              <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white truncate max-w-[150px]">
                 {gymBranding?.name || "FitGate"}
               </span>
               {tenant && (
-                <span className="text-xs font-mono text-slate-400 bg-white/5 px-1.5 py-0.5 rounded border border-white/10 shrink-0">
+                <span className="text-xs font-mono text-slate-600 bg-slate-100 border border-slate-200 dark:text-slate-400 dark:bg-white/5 px-1.5 py-0.5 rounded dark:border-white/10 shrink-0">
                   {tenant}
                 </span>
               )}
             </div>
 
             {/* Desktop current section breadcrumb */}
-            <div className="hidden md:flex items-center gap-2 text-sm font-medium text-slate-400 min-w-0">
+            <div className="hidden md:flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 min-w-0">
               <span className="truncate max-w-[160px]">{gymBranding?.name || (role === "super_admin" ? "FitGate Platform" : "Gym Portal")}</span>
-              <span className="text-slate-600 shrink-0">/</span>
-              <span className="text-white font-bold capitalize truncate">
+              <span className="text-slate-300 dark:text-slate-600 shrink-0">/</span>
+              <span className="text-slate-900 dark:text-white font-bold capitalize truncate">
                 {userRoleNav.find(n => n.path === currentPath || (n.path !== "/dashboard" && currentPath.startsWith(n.path)))?.label || "Overview"}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            {/* Search Input (Kinora pill style) */}
-            <div className="hidden xl:flex items-center gap-2 bg-[#141820] border border-white/10 rounded-full px-3.5 py-1.5 text-xs text-slate-200">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Search Input */}
+            <div className="hidden xl:flex items-center gap-2 bg-surface-2 border border-border text-slate-700 dark:bg-[#141820] dark:border-white/10 rounded-full px-3.5 py-1.5 text-xs dark:text-slate-200">
               <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <input
                 type="text"
                 placeholder="Search anything..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-transparent border-none outline-none text-xs text-white placeholder-slate-500 w-28 focus:w-44 transition-all"
+                className="bg-transparent border-none outline-none text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 w-28 focus:w-44 transition-all"
               />
             </div>
 
-            {/* Live Accent Theme Selector (Kinora 00:03 style) */}
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#141820] border border-white/10">
-              <span className="text-[10px] uppercase font-bold text-slate-400 mr-0.5">
-                Theme
+            {/* Light / Dark Mode Switch */}
+            <ThemeToggle />
+
+            {/* Live Accent Theme Selector */}
+            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-2 border border-border dark:bg-[#141820] dark:border-white/10">
+              <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mr-0.5">
+                Accent
               </span>
               {ACCENT_PRESETS.map((preset) => (
                 <button
@@ -1234,12 +1257,11 @@ export const DashboardScreen: React.FC = () => {
                   type="button"
                   title={preset.name}
                   onClick={() => handleSelectAccent(preset.hex)}
-                  className={`w-3.5 h-3.5 rounded-full transition-transform hover:scale-125 ${
-                    accentColor === preset.hex
-                      ? "ring-2 ring-white scale-110"
-                      : "opacity-75 hover:opacity-100"
-                  }`}
-                  style={{ backgroundColor: preset.hex }}
+                  className={`w-3.5 h-3.5 rounded-full transition-transform hover:scale-125 ${accentColor === preset.hex
+                      ? "ring-2 ring-slate-900 dark:ring-white scale-110"
+                      : "opacity-80 hover:opacity-100"
+                    }`}
+                  style={{ backgroundColor: isDark ? preset.hex : preset.lightHex }}
                 />
               ))}
             </div>
@@ -1249,9 +1271,9 @@ export const DashboardScreen: React.FC = () => {
                 href="/entry?preview=true"
                 target="_blank"
                 rel="noreferrer"
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-200 bg-[#161A22] hover:bg-[#1E232E] border border-white/10 transition shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-surface-2 hover:bg-slate-200/70 border border-border dark:text-slate-200 dark:bg-[#161A22] dark:hover:bg-[#1E232E] dark:border-white/10 transition shrink-0"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 <span>Preview Landing Page</span>
               </a>
             )}
@@ -1261,7 +1283,7 @@ export const DashboardScreen: React.FC = () => {
             <div className="md:hidden flex items-center gap-2">
               <Link
                 to="/profile"
-                className="inline-flex items-center justify-center px-2.5 py-1 text-xs bg-white/5 border border-white/10 text-white rounded-xl min-h-[36px]"
+                className="inline-flex items-center justify-center px-2.5 py-1 text-xs bg-surface-2 border border-border text-slate-800 dark:bg-white/5 dark:border-white/10 dark:text-white rounded-xl min-h-[36px]"
               >
                 Profile
               </Link>
@@ -1269,7 +1291,7 @@ export const DashboardScreen: React.FC = () => {
                 variant="secondary"
                 size="sm"
                 onClick={handleLogout}
-                className="text-xs text-slate-400 hover:text-red-400 min-h-[36px] px-2.5 bg-white/5 border-white/10"
+                className="text-xs text-slate-600 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 min-h-[36px] px-2.5 bg-surface-2 border-border dark:bg-white/5 dark:border-white/10"
               >
                 Log out
               </Button>
