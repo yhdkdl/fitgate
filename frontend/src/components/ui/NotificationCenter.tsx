@@ -139,7 +139,7 @@ export const NotificationCenter: React.FC = () => {
         {unreadCount > 0 && (
           <span
             data-testid="unread-badge"
-            className="absolute top-1 right-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white bg-primary rounded-full shadow-sm"
+            className="absolute top-1 right-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[var(--primary-fg,#ffffff)] bg-primary rounded-full shadow-sm"
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>

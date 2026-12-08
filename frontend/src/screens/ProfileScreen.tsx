@@ -15,6 +15,7 @@ import { Card } from "../components/ui/Card";
 import { FormField } from "../components/ui/FormField";
 import { Input } from "../components/ui/Input";
 import { PasswordChecklist } from "../components/ui/PasswordChecklist";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import {
   checkPasswordRequirements,
@@ -565,8 +566,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               &larr; Back to Dashboard
             </Link>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold">{user?.email}</span>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <span className="text-sm font-semibold hidden sm:inline">{user?.email}</span>
             <Badge variant="primary">{user?.role}</Badge>
           </div>
         </div>

@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
   --bg: #f4f6fb;
   --surface: #ffffff;
   --surface-2: #f1f5f9;
@@ -10,6 +11,7 @@
   --primary: var(--brand-accent, #4f46e5);
   --primary-hover: var(--brand-accent-hover, #4338ca);
   --on-primary: var(--brand-on-primary, #ffffff);
+  --primary-fg: var(--brand-on-primary, #ffffff);
   --ring: var(--brand-accent, #6366f1);
   --text: #0f172a;
   --text-muted: #64748b;
@@ -18,9 +20,11 @@
   --danger: #ef4444;
 }
 
+.dark,
 .theme-dark,
 .theme-kinora,
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0d1017;
   --surface: #151923;
   --surface-2: #1c212e;
@@ -28,6 +32,7 @@
   --primary: var(--brand-accent, #6366f1);
   --primary-hover: var(--brand-accent-hover, #4f46e5);
   --on-primary: var(--brand-on-primary, #ffffff);
+  --primary-fg: var(--brand-on-primary, #ffffff);
   --ring: var(--brand-accent, #6366f1);
   --text: #f8fafc;
   --text-muted: #94a3b8;

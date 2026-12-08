@@ -75,6 +75,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useOptionalTheme } from "../context/ThemeContext";
 import { getTenantFromHostname } from "../utils/tenant";
 
 const SETTINGS_SUBTABS: Array<{
@@ -117,7 +118,15 @@ export const DashboardScreen: React.FC = () => {
     has_group_classes?: boolean;
   } | null>(null);
 
+  const { theme: ctxTheme, setTheme: setCtxTheme } = useOptionalTheme();
   const [themeMode, setThemeMode] = useState<ThemeMode>(getStoredThemeMode);
+  const prevCtxThemeRef = useRef(ctxTheme);
+  useEffect(() => {
+    if (ctxTheme !== prevCtxThemeRef.current) {
+      prevCtxThemeRef.current = ctxTheme;
+      setThemeMode(ctxTheme);
+    }
+  }, [ctxTheme]);
   const [accentColor, setAccentColor] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(ACCENT_COLOR_STORAGE_KEY);
@@ -207,6 +216,7 @@ export const DashboardScreen: React.FC = () => {
     setThemeMode((prev) => {
       const next: ThemeMode = prev === "dark" ? "light" : "dark";
       saveThemeMode(next);
+      setCtxTheme(next);
       return next;
     });
   };
@@ -1003,12 +1013,13 @@ export const DashboardScreen: React.FC = () => {
   return (
     <div
       className={`${
-        themeMode === "dark" ? "theme-dark" : ""
+        themeMode === "dark" ? "dark theme-dark" : ""
       } min-h-screen bg-bg text-text flex flex-col md:flex-row pb-20 md:pb-0 w-full font-sans`}
       style={{
         ["--brand-accent" as string]: accentColor,
         ["--brand-accent-hover" as string]: darkenHexColor(accentColor),
         ["--brand-on-primary" as string]: getContrastForeground(accentColor),
+        ["--primary-fg" as string]: getContrastForeground(accentColor),
       }}
     >
       <SidebarNav

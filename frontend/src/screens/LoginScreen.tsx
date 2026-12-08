@@ -6,6 +6,7 @@ import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { FormField } from "../components/ui/FormField";
 import { Input } from "../components/ui/Input";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
 import { getTenantFromHostname } from "../utils/tenant";
 import { focusFirstInvalidField, validateEmail } from "../utils/validators";
@@ -111,7 +112,10 @@ export const LoginScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg flex flex-col justify-center items-center p-4">
+    <div className="min-h-screen bg-bg flex flex-col justify-center items-center p-4 relative transition-colors duration-200">
+      <div className="fixed top-4 right-4 z-20">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-[400px]">
         {/* Branding header */}
         <div className="text-center mb-6">
