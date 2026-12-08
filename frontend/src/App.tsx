@@ -373,6 +373,14 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/settings/*"
+          element={
+            <ProtectedRoute allowedRoles={["owner"]}>
+              <DashboardScreen />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/platform-messages"

@@ -1,4 +1,4 @@
-﻿"""Tests for Sprint 27: Gym Dashboard and Analytics Overview."""
+"""Tests for Sprint 27: Gym Dashboard and Analytics Overview."""
 
 import time as time_mod
 import uuid
@@ -631,3 +631,86 @@ class TestAnalyticsPerformanceBenchmark:
         assert result["active_members"] == 900
         assert result["frozen_members"] == 100
         assert result["today_checkins"] > 0
+
+
+@pytest.mark.django_db
+def test_analytics_trends_and_recent_payments_isolate_tenant_and_exclude_platform_payments(
+    gym_tenant, other_gym_tenant
+):
+    from apps.memberships.models import MembershipPlan
+
+    plan = MembershipPlan.objects.create(
+        gym=gym_tenant,
+        name="Monthly Pass",
+        duration_value=1,
+        duration_unit="months",
+        price_etb=Decimal("1500.00"),
+    )
+    member = make_member(gym_tenant, "Abebe Bikila", "+251911111111")
+    other_member = make_member(other_gym_tenant, "Other Member", "+251922222222")
+    staff = create_user(gym_tenant, User.ROLE_OWNER, "owner_analytics@test.com")
+    other_staff = create_user(
+        other_gym_tenant, User.ROLE_OWNER, "other_owner_analytics@test.com"
+    )
+    super_admin = User.objects.create_superuser(
+        email="admin_analytics@test.com",
+        password="AdminPassword123!",
+    )
+
+    # Member payment in own gym -> included
+    Payment.all_objects.create(
+        gym=gym_tenant,
+        payer_type=Payment.PAYER_TYPE_MEMBER,
+        member=member,
+        plan=plan,
+        method=Payment.METHOD_CASH,
+        amount_etb=Decimal("1500.00"),
+        status=Payment.STATUS_CONFIRMED,
+        confirmed_by=staff,
+    )
+    # Gym platform subscription payment in own gym -> strictly excluded
+    Payment.all_objects.create(
+        gym=gym_tenant,
+        payer_type=Payment.PAYER_TYPE_GYM_SUBSCRIPTION,
+        method=Payment.METHOD_BANK_TRANSFER,
+        amount_etb=Decimal("30000.00"),
+        bank_reference="PLAT-999",
+        status=Payment.STATUS_CONFIRMED,
+        confirmed_by=super_admin,
+    )
+    # Other gym member payment -> strictly excluded
+    Payment.all_objects.create(
+        gym=other_gym_tenant,
+        payer_type=Payment.PAYER_TYPE_MEMBER,
+        member=other_member,
+        method=Payment.METHOD_CASH,
+        amount_etb=Decimal("9999.00"),
+        status=Payment.STATUS_CONFIRMED,
+        confirmed_by=other_staff,
+    )
+
+    tz_addis = ZoneInfo("Africa/Addis_Ababa")
+    today_addis = timezone.now().astimezone(tz_addis).date()
+    Attendance.all_objects.create(
+        gym=gym_tenant,
+        member=member,
+        date=today_addis,
+        status=Attendance.STATUS_CHECKED_IN,
+        method=Attendance.METHOD_QR,
+    )
+    Attendance.all_objects.create(
+        gym=other_gym_tenant,
+        member=other_member,
+        date=today_addis,
+        status=Attendance.STATUS_CHECKED_IN,
+        method=Attendance.METHOD_QR,
+    )
+
+    data = get_gym_analytics_overview(gym_tenant)
+    assert len(data["daily_checkins_trend"]) == 7
+    assert data["daily_checkins_trend"][-1]["count"] == 1
+    assert len(data["monthly_revenue_trend"]) == 6
+    assert data["monthly_revenue_trend"][-1]["revenue"] == "1500.00"
+    assert len(data["recent_payments"]) == 1
+    assert data["recent_payments"][0]["member_name"] == "Abebe Bikila"
+    assert data["recent_payments"][0]["amount_etb"] == "1500.00"

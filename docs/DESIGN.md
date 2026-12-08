@@ -4,23 +4,13 @@ Single source of UI rules.
 
 ## Theme
 
-- Dark only (no light theme this version). Modern, calm, high contrast.
+- Dual theme: **Light** (default) and **Dark** mode toggle on the dashboard, paired with a persistent dark-navy navigation sidebar. Modern, calm, high contrast.
 
 ## Tokens (CSS variables in the Tailwind theme)
 
-- `--bg`: `#070B14`
-- `--surface`: `#0E1626`
-- `--surface-2`: `#141F33`
-- `--border`: `#1F2C45`
-- `--primary`: `#2563EB`
-- `--primary-hover`: `#1D4ED8`
-- `--ring`: `#60A5FA`
-- `--text`: `#F8FAFC`
-- `--text-muted`: `#9AA7BD`
-- `--success`: `#22C55E`
-- `--warning`: `#F59E0B`
-- `--danger`: `#EF4444`
-- Text on primary is white.
+- Light (`:root`): `--bg: #f4f6fb`, `--surface: #ffffff`, `--surface-2: #f1f5f9`, `--border: #e2e8f0`, `--text: #0f172a`, `--text-muted: #64748b`.
+- Dark (`.theme-dark`): `--bg: #0d1017`, `--surface: #151923`, `--surface-2: #1c212e`, `--border: rgba(255, 255, 255, 0.08)`, `--text: #f8fafc`, `--text-muted: #94a3b8`.
+- Shared semantic & brand tokens: `--primary: var(--brand-accent, #4f46e5)`, `--primary-hover: var(--brand-accent-hover, #4338ca)`, `--on-primary` (auto `#0f172a` or `#ffffff` for >=4.5:1 button contrast), `--ring`, `--success: #10b981`, `--warning: #f59e0b`, `--danger: #ef4444`.
 
 ## Typography
 
