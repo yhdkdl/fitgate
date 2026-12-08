@@ -78,8 +78,12 @@ const mockMetrics: gymsApi.PlatformAnalyticsOverview = {
 describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(gymsApi.listGyms).mockResolvedValue(mockGyms as unknown as gymsApi.GymTenantSummary[]);
-    vi.mocked(gymsApi.getPlatformAnalyticsOverview).mockResolvedValue(mockMetrics);
+    vi.mocked(gymsApi.listGyms).mockResolvedValue(
+      mockGyms as unknown as gymsApi.GymTenantSummary[]
+    );
+    vi.mocked(gymsApi.getPlatformAnalyticsOverview).mockResolvedValue(
+      mockMetrics
+    );
     vi.mocked(gymsApi.getGymSettings).mockResolvedValue({
       has_trainer_module: true,
       has_ai_plans: true,
@@ -102,16 +106,47 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
   });
 
   it("shows Terminate button only for suspended gyms and Reinstate only for terminated gyms", async () => {
+    const user = userEvent.setup();
     render(<GymManagementSection />);
     await waitFor(() => {
       expect(screen.getByText("Active Fitness")).toBeInTheDocument();
     });
 
-    const terminateBtns = screen.getAllByRole("button", { name: "Terminate" });
-    expect(terminateBtns.length).toBe(1);
+    // Active gym: has Suspend, no Terminate or Reinstate
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Active Fitness" })
+    );
+    expect(
+      screen.getByRole("menuitem", { name: "Suspend" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Terminate" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Reinstate" })
+    ).not.toBeInTheDocument();
 
-    const reinstateBtns = screen.getAllByRole("button", { name: "Reinstate" });
-    expect(reinstateBtns.length).toBe(1);
+    // Suspended gym: has Terminate, no Reinstate
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Suspended Iron" })
+    );
+    expect(
+      screen.getByRole("menuitem", { name: "Terminate" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Reinstate" })
+    ).not.toBeInTheDocument();
+
+    // Terminated gym: has Reinstate, no Terminate
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Terminated Gold" })
+    );
+    expect(
+      screen.getByRole("menuitem", { name: "Reinstate" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Terminate" })
+    ).not.toBeInTheDocument();
   });
 
   it("requires exact subdomain confirmation in modal to terminate a gym", async () => {
@@ -128,9 +163,11 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
       expect(screen.getByText("Suspended Iron")).toBeInTheDocument();
     });
 
-    // Click Terminate
-    const terminateBtn = screen.getByRole("button", { name: "Terminate" });
-    await user.click(terminateBtn);
+    // Open Actions menu and click Terminate
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Suspended Iron" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Terminate" }));
 
     expect(screen.getByText("Permanently Terminate")).toBeInTheDocument();
 
@@ -139,7 +176,9 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
     await user.type(input, "wrong-name");
     await user.click(screen.getByText("Permanently Terminate"));
 
-    expect(screen.getByText("Subdomain confirmation does not match.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Subdomain confirmation does not match.")
+    ).toBeInTheDocument();
     expect(gymsApi.terminateGym).not.toHaveBeenCalled();
 
     // Type correct subdomain
@@ -148,7 +187,10 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
     await user.click(screen.getByText("Permanently Terminate"));
 
     await waitFor(() => {
-      expect(gymsApi.terminateGym).toHaveBeenCalledWith("gym-2", "suspended-iron");
+      expect(gymsApi.terminateGym).toHaveBeenCalledWith(
+        "gym-2",
+        "suspended-iron"
+      );
     });
   });
 
@@ -166,18 +208,24 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
       expect(screen.getByText("Terminated Gold")).toBeInTheDocument();
     });
 
-    // Click Reinstate
-    const reinstateBtn = screen.getByRole("button", { name: "Reinstate" });
-    await user.click(reinstateBtn);
+    // Open Actions menu and click Reinstate
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Terminated Gold" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Reinstate" }));
 
-    expect(screen.getByRole("heading", { name: "Reinstate Gym" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Reinstate Gym" })
+    ).toBeInTheDocument();
 
     // Type wrong subdomain
     const input = screen.getByPlaceholderText("terminated-gold");
     await user.type(input, "wrong-sub");
     await user.click(screen.getByRole("button", { name: "Reinstate Gym" }));
 
-    expect(screen.getByText("Subdomain confirmation does not match.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Subdomain confirmation does not match.")
+    ).toBeInTheDocument();
     expect(gymsApi.reinstateGym).not.toHaveBeenCalled();
 
     // Type correct subdomain
@@ -186,7 +234,10 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
     await user.click(screen.getByRole("button", { name: "Reinstate Gym" }));
 
     await waitFor(() => {
-      expect(gymsApi.reinstateGym).toHaveBeenCalledWith("gym-3", "terminated-gold");
+      expect(gymsApi.reinstateGym).toHaveBeenCalledWith(
+        "gym-3",
+        "terminated-gold"
+      );
     });
   });
 
@@ -197,8 +248,10 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
       expect(screen.getByText("Active Fitness")).toBeInTheDocument();
     });
 
-    const configBtns = screen.getAllByRole("button", { name: "Config" });
-    await user.click(configBtns[0]);
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Active Fitness" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Config" }));
 
     await waitFor(() => {
       expect(screen.getByText("Group Classes")).toBeInTheDocument();
@@ -238,7 +291,9 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
         lapse_flagged_at: "2026-02-01T00:00:00Z",
       },
     ];
-    vi.mocked(gymsApi.listGyms).mockResolvedValue(lapsedGyms as unknown as gymsApi.GymTenantSummary[]);
+    vi.mocked(gymsApi.listGyms).mockResolvedValue(
+      lapsedGyms as unknown as gymsApi.GymTenantSummary[]
+    );
     render(<GymManagementSection />);
     await waitFor(() => {
       expect(screen.getByText("Lapsed")).toBeInTheDocument();
@@ -252,15 +307,21 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
       expect(screen.getByText("Active Fitness")).toBeInTheDocument();
     });
 
-    const suspendBtns = screen.getAllByRole("button", { name: "Suspend" });
-    await user.click(suspendBtns[0]);
-    expect(screen.getByText(/Are you sure you want to suspend/)).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Active Fitness" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Suspend" }));
+    expect(
+      screen.getByText(/Are you sure you want to suspend/)
+    ).toBeInTheDocument();
 
     const cancelBtn = screen.getByRole("button", { name: "Cancel" });
     await user.click(cancelBtn);
 
-    const renewBtns = screen.getAllByRole("button", { name: "Renew" });
-    await user.click(renewBtns[0]);
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Active Fitness" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Renew" }));
     expect(screen.getByText(/Renew Subscription:/)).toBeInTheDocument();
   });
 
@@ -271,8 +332,10 @@ describe("Sprint 35: Super Admin Dashboard, Analytics, Termination, Notices", ()
       expect(screen.getByText("Active Fitness")).toBeInTheDocument();
     });
 
-    const configBtns = screen.getAllByRole("button", { name: "Config" });
-    await user.click(configBtns[0]);
+    await user.click(
+      screen.getByRole("button", { name: "Actions for Active Fitness" })
+    );
+    await user.click(screen.getByRole("menuitem", { name: "Config" }));
 
     await waitFor(() => {
       expect(screen.getByText("Role Entitlements")).toBeInTheDocument();

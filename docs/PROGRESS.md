@@ -91,6 +91,8 @@ Sprint 38 is NOT to be started at all. The order is:
 
 ## Current
 
+- `feature/dashboard-redesign-and-settings-nav`: Redesigned dashboard layout with light/dark mode toggle, preserved dynamic per-gym preferred accent color logic, collapsible dropdown sidebar groups (including split Settings sub-sections: Branding & Color, Landing Page, Operations & Alerts, Payments & Banks, Gym Details & Plan), visual Tier/Plan Revenue donut chart, 6-month revenue & 7-day check-in trend area chart, and real recent payments table.
+
 - `fix/platform-communications`: Dedicated PlatformNotice model with targeting and withdrawal, two-way support inbox for Owner/Manager to Super Admin, central gym subscription payment revenue separation in Payment default manager, Owner "Your FitGate subscription" card, and Super Admin gym list filters with counts.
 
 ## Open manual steps

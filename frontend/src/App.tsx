@@ -7,7 +7,6 @@ import { DashboardScreen } from "./screens/DashboardScreen";
 import { ForcedChangePasswordScreen } from "./screens/ForcedChangePasswordScreen";
 import { ForgotPasswordScreen } from "./screens/ForgotPasswordScreen";
 import { LoginScreen } from "./screens/LoginScreen";
-import { ProfileScreen } from "./screens/ProfileScreen";
 import { ResetPasswordScreen } from "./screens/ResetPasswordScreen";
 import { SetPasswordScreen } from "./screens/SetPasswordScreen";
 import { RequestDemoScreen } from "./screens/RequestDemoScreen";
@@ -375,6 +374,14 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/settings/*"
+          element={
+            <ProtectedRoute allowedRoles={["owner"]}>
+              <DashboardScreen />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/platform-messages"
@@ -474,7 +481,15 @@ export const App: React.FC = () => {
           path="/profile"
           element={
             <ProtectedRoute>
-              <ProfileScreen />
+              <DashboardScreen />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/*"
+          element={
+            <ProtectedRoute>
+              <DashboardScreen />
             </ProtectedRoute>
           }
         />

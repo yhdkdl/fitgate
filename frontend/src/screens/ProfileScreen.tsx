@@ -25,7 +25,13 @@ import {
   validatePhone,
 } from "../utils/validators";
 
-export const ProfileScreen: React.FC = () => {
+interface ProfileScreenProps {
+  embedded?: boolean;
+}
+
+export const ProfileScreen: React.FC<ProfileScreenProps> = ({
+  embedded = false,
+}) => {
   const { user, updateUser, changeUserPassword } = useAuth();
 
   // Profile fields
@@ -243,9 +249,313 @@ export const ProfileScreen: React.FC = () => {
     }
   };
 
+  const content = (
+    <div
+      className={
+        embedded
+          ? "max-w-4xl space-y-6"
+          : "max-w-4xl mx-auto p-4 sm:p-6 space-y-6"
+      }
+    >
+      <h1 className="text-2xl font-bold text-text">Account Settings</h1>
+
+      {user?.role === "trainer" && trainerData && (
+        <Card className="bg-surface border-border">
+          <h2 className="text-lg font-semibold mb-2 text-text">
+            Trainer Profile & Capacity
+          </h2>
+          <div className="flex items-center justify-between p-4 bg-surface-2/40 rounded-lg border border-border">
+            <div>
+              <div className="text-sm font-semibold text-text">
+                Workload: {trainerData.client_count} / {trainerData.max_clients}{" "}
+                active clients
+              </div>
+              <div className="text-xs text-text-muted mt-1">
+                Capacity limit: {trainerData.max_clients} clients
+                {trainerData.specialization &&
+                  ` • Specialization: ${trainerData.specialization}`}
+              </div>
+            </div>
+            {trainerData.client_count >= trainerData.max_clients && (
+              <Badge variant="warning">At Capacity</Badge>
+            )}
+          </div>
+
+          {/* Trainer Photo Upload (Item H: optional, up to 2MB, JPEG/PNG/WebP) */}
+          <div className="mt-4 pt-4 border-t border-border flex flex-col sm:flex-row items-center gap-4">
+            {trainerData.photo_url ? (
+              <AuthenticatedImage
+                src={trainerData.photo_url}
+                alt={user?.full_name || "Trainer"}
+                className="w-16 h-16 rounded-full object-cover border border-border"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-full bg-primary/20 text-primary font-bold flex items-center justify-center text-lg border border-border">
+                {(user?.full_name || user?.email || "TR")
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </div>
+            )}
+            <div className="flex-1 space-y-2 text-center sm:text-left">
+              <p className="text-xs text-text-muted">
+                Trainer photo (optional): JPEG, PNG, or WebP up to 2 MB. Visible
+                to management and assigned clients.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  id="trainer-photo-input"
+                  onChange={handleTrainerPhotoUpload}
+                  disabled={isUploadingPhoto}
+                />
+                <label
+                  htmlFor="trainer-photo-input"
+                  className="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-input border border-border bg-surface-2 hover:bg-border/60 cursor-pointer min-h-[36px]"
+                >
+                  {isUploadingPhoto
+                    ? "Uploading..."
+                    : trainerData.photo_url
+                      ? "Replace photo"
+                      : "Upload photo"}
+                </label>
+                {photoUploadError && (
+                  <span className="text-xs text-danger">
+                    {photoUploadError}
+                  </span>
+                )}
+                {photoUploadSuccess && (
+                  <span className="text-xs text-success">
+                    {photoUploadSuccess}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* Member Profile Photo Card (Item 14: Member cannot edit photo) */}
+      {user?.role === "member" && (
+        <Card className="bg-surface border-border">
+          <h2 className="text-lg font-semibold mb-2 text-text">
+            Account Details
+          </h2>
+          <p className="text-xs text-text-muted mb-4">
+            Member personal details and photo are managed by front desk staff.
+            Members may change their password below.
+          </p>
+          <div className="flex items-center gap-4 bg-surface-2/40 p-4 rounded-lg border border-border">
+            <AuthenticatedImage
+              src={memberData?.photo_url}
+              alt="Your profile"
+              fallbackInitials={user?.full_name || user?.email || "M"}
+              className="w-16 h-16 rounded-full object-cover border-2 border-primary shrink-0"
+              placeholderClassName="w-16 h-16 rounded-full bg-surface-2 border border-border flex items-center justify-center text-text-muted text-xl font-bold shrink-0"
+            />
+            <div className="text-xs space-y-1">
+              <div className="font-bold text-text text-sm">
+                {user?.full_name || "Member"}
+              </div>
+              <div className="text-text-muted">Email: {user?.email}</div>
+              <div className="text-text-muted">Phone: {user?.phone || "—"}</div>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      <div
+        className={`grid grid-cols-1 ${
+          user?.role !== "member" ? "md:grid-cols-2" : "max-w-xl"
+        } gap-6`}
+      >
+        {/* Profile details card - Staff, Owner, Super Admin only (Item 14) */}
+        {user?.role !== "member" && (
+          <Card className="bg-surface border-border">
+            <h2 className="text-lg font-semibold mb-4 text-text">
+              Profile Information
+            </h2>
+
+            {profileSuccess && (
+              <Alert variant="success" className="mb-4 text-sm" role="status">
+                {profileSuccess}
+              </Alert>
+            )}
+            {profileError && (
+              <Alert variant="danger" className="mb-4 text-sm" role="alert">
+                {profileError}
+              </Alert>
+            )}
+
+            <form
+              onSubmit={handleProfileSubmit}
+              className="space-y-4"
+              noValidate
+            >
+              <FormField label="Email" htmlFor="profile-email">
+                <Input
+                  id="profile-email"
+                  type="email"
+                  value={user?.email || ""}
+                  disabled
+                  helperText="Email cannot be changed."
+                />
+              </FormField>
+
+              <FormField
+                label="Full name"
+                htmlFor="profile-full-name"
+                error={profileFieldErrors["profile-full-name"]}
+              >
+                <Input
+                  id="profile-full-name"
+                  type="text"
+                  maxLength={100}
+                  placeholder="Your full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  error={profileFieldErrors["profile-full-name"]}
+                  disabled={isSavingProfile}
+                />
+              </FormField>
+
+              <FormField
+                label="Phone number"
+                htmlFor="profile-phone"
+                error={profileFieldErrors["profile-phone"]}
+              >
+                <Input
+                  id="profile-phone"
+                  type="tel"
+                  inputMode="tel"
+                  maxLength={20}
+                  placeholder="+251 91 234 5678"
+                  value={phone}
+                  onChange={(e) => setPhone(filterPhoneInput(e.target.value))}
+                  error={profileFieldErrors["profile-phone"]}
+                  disabled={isSavingProfile}
+                />
+              </FormField>
+
+              <Button
+                type="submit"
+                variant="primary"
+                isLoading={isSavingProfile}
+                disabled={isSavingProfile}
+                className="w-full sm:w-auto"
+              >
+                Save Profile
+              </Button>
+            </form>
+          </Card>
+        )}
+
+        {/* Change password card */}
+        <Card className="bg-surface border-border">
+          <h2 className="text-lg font-semibold mb-4 text-text">
+            Change Password
+          </h2>
+
+          {passwordSuccess && (
+            <Alert variant="success" className="mb-4 text-sm" role="status">
+              {passwordSuccess}
+            </Alert>
+          )}
+          {passwordError && (
+            <Alert variant="danger" className="mb-4 text-sm" role="alert">
+              {passwordError}
+            </Alert>
+          )}
+
+          <form
+            onSubmit={handlePasswordSubmit}
+            className="space-y-4"
+            noValidate
+          >
+            <FormField
+              label="Current password"
+              htmlFor="change-current-pwd"
+              required
+              error={passwordFieldErrors["change-current-pwd"]}
+            >
+              <Input
+                id="change-current-pwd"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                maxLength={128}
+                required
+                error={passwordFieldErrors["change-current-pwd"]}
+                disabled={isSavingPassword}
+              />
+            </FormField>
+
+            <FormField
+              label="New password"
+              htmlFor="change-new-pwd"
+              required
+              error={passwordFieldErrors["change-new-pwd"]}
+            >
+              <Input
+                id="change-new-pwd"
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                maxLength={128}
+                required
+                error={passwordFieldErrors["change-new-pwd"]}
+                disabled={isSavingPassword}
+              />
+            </FormField>
+
+            <FormField
+              label="Confirm new password"
+              htmlFor="change-confirm-pwd"
+              required
+              error={passwordFieldErrors["change-confirm-pwd"]}
+            >
+              <Input
+                id="change-confirm-pwd"
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                maxLength={128}
+                required
+                error={passwordFieldErrors["change-confirm-pwd"]}
+                disabled={isSavingPassword}
+              />
+            </FormField>
+
+            <PasswordChecklist
+              password={newPassword}
+              confirmPassword={confirmPassword}
+            />
+
+            <Button
+              type="submit"
+              variant="primary"
+              isLoading={isSavingPassword}
+              disabled={isSavingPassword}
+              className="w-full sm:w-auto"
+            >
+              Update Password
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return content;
+  }
+
   return (
     <div className="min-h-screen bg-bg text-text">
-      {/* Top bar */}
       <header className="border-b border-border bg-surface px-4 py-3 sm:px-6">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -263,301 +573,7 @@ export const ProfileScreen: React.FC = () => {
           </div>
         </div>
       </header>
-
-      <main className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
-        <h1 className="text-2xl font-bold text-text">Account Settings</h1>
-
-        {user?.role === "trainer" && trainerData && (
-          <Card className="bg-surface border-border">
-            <h2 className="text-lg font-semibold mb-2 text-text">
-              Trainer Profile & Capacity
-            </h2>
-            <div className="flex items-center justify-between p-4 bg-surface-2/40 rounded-lg border border-border">
-              <div>
-                <div className="text-sm font-semibold text-text">
-                  Workload: {trainerData.client_count} /{" "}
-                  {trainerData.max_clients} active clients
-                </div>
-                <div className="text-xs text-text-muted mt-1">
-                  Capacity limit: {trainerData.max_clients} clients
-                  {trainerData.specialization &&
-                    ` • Specialization: ${trainerData.specialization}`}
-                </div>
-              </div>
-              {trainerData.client_count >= trainerData.max_clients && (
-                <Badge variant="warning">At Capacity</Badge>
-              )}
-            </div>
-
-            {/* Trainer Photo Upload (Item H: optional, up to 2MB, JPEG/PNG/WebP) */}
-            <div className="mt-4 pt-4 border-t border-border flex flex-col sm:flex-row items-center gap-4">
-              {trainerData.photo_url ? (
-                <AuthenticatedImage
-                  src={trainerData.photo_url}
-                  alt={user?.full_name || "Trainer"}
-                  className="w-16 h-16 rounded-full object-cover border border-border"
-                />
-              ) : (
-                <div className="w-16 h-16 rounded-full bg-primary/20 text-primary font-bold flex items-center justify-center text-lg border border-border">
-                  {(user?.full_name || user?.email || "TR")
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </div>
-              )}
-              <div className="flex-1 space-y-2 text-center sm:text-left">
-                <p className="text-xs text-text-muted">
-                  Trainer photo (optional): JPEG, PNG, or WebP up to 2 MB.
-                  Visible to management and assigned clients.
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    id="trainer-photo-input"
-                    onChange={handleTrainerPhotoUpload}
-                    disabled={isUploadingPhoto}
-                  />
-                  <label
-                    htmlFor="trainer-photo-input"
-                    className="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-input border border-border bg-surface-2 hover:bg-border/60 cursor-pointer min-h-[36px]"
-                  >
-                    {isUploadingPhoto
-                      ? "Uploading..."
-                      : trainerData.photo_url
-                        ? "Replace photo"
-                        : "Upload photo"}
-                  </label>
-                  {photoUploadError && (
-                    <span className="text-xs text-danger">
-                      {photoUploadError}
-                    </span>
-                  )}
-                  {photoUploadSuccess && (
-                    <span className="text-xs text-success">
-                      {photoUploadSuccess}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </Card>
-        )}
-
-        {/* Member Profile Photo Card (Item 14: Member cannot edit photo) */}
-        {user?.role === "member" && (
-          <Card className="bg-surface border-border">
-            <h2 className="text-lg font-semibold mb-2 text-text">
-              Account Details
-            </h2>
-            <p className="text-xs text-text-muted mb-4">
-              Member personal details and photo are managed by front desk staff.
-              Members may change their password below.
-            </p>
-            <div className="flex items-center gap-4 bg-surface-2/40 p-4 rounded-lg border border-border">
-              <AuthenticatedImage
-                src={memberData?.photo_url}
-                alt="Your profile"
-                fallbackInitials={user?.full_name || user?.email || "M"}
-                className="w-16 h-16 rounded-full object-cover border-2 border-primary shrink-0"
-                placeholderClassName="w-16 h-16 rounded-full bg-surface-2 border border-border flex items-center justify-center text-text-muted text-xl font-bold shrink-0"
-              />
-              <div className="text-xs space-y-1">
-                <div className="font-bold text-text text-sm">
-                  {user?.full_name || "Member"}
-                </div>
-                <div className="text-text-muted">Email: {user?.email}</div>
-                <div className="text-text-muted">
-                  Phone: {user?.phone || "—"}
-                </div>
-              </div>
-            </div>
-          </Card>
-        )}
-
-        <div
-          className={`grid grid-cols-1 ${
-            user?.role !== "member" ? "md:grid-cols-2" : "max-w-xl"
-          } gap-6`}
-        >
-          {/* Profile details card - Staff, Owner, Super Admin only (Item 14) */}
-          {user?.role !== "member" && (
-            <Card className="bg-surface border-border">
-              <h2 className="text-lg font-semibold mb-4 text-text">
-                Profile Information
-              </h2>
-
-              {profileSuccess && (
-                <Alert variant="success" className="mb-4 text-sm" role="status">
-                  {profileSuccess}
-                </Alert>
-              )}
-              {profileError && (
-                <Alert variant="danger" className="mb-4 text-sm" role="alert">
-                  {profileError}
-                </Alert>
-              )}
-
-              <form
-                onSubmit={handleProfileSubmit}
-                className="space-y-4"
-                noValidate
-              >
-                <FormField label="Email" htmlFor="profile-email">
-                  <Input
-                    id="profile-email"
-                    type="email"
-                    value={user?.email || ""}
-                    disabled
-                    helperText="Email cannot be changed."
-                  />
-                </FormField>
-
-                <FormField
-                  label="Full name"
-                  htmlFor="profile-full-name"
-                  error={profileFieldErrors["profile-full-name"]}
-                >
-                  <Input
-                    id="profile-full-name"
-                    type="text"
-                    maxLength={100}
-                    placeholder="Your full name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    error={profileFieldErrors["profile-full-name"]}
-                    disabled={isSavingProfile}
-                  />
-                </FormField>
-
-                <FormField
-                  label="Phone number"
-                  htmlFor="profile-phone"
-                  error={profileFieldErrors["profile-phone"]}
-                >
-                  <Input
-                    id="profile-phone"
-                    type="tel"
-                    inputMode="tel"
-                    maxLength={20}
-                    placeholder="+251 91 234 5678"
-                    value={phone}
-                    onChange={(e) => setPhone(filterPhoneInput(e.target.value))}
-                    error={profileFieldErrors["profile-phone"]}
-                    disabled={isSavingProfile}
-                  />
-                </FormField>
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  isLoading={isSavingProfile}
-                  disabled={isSavingProfile}
-                  className="w-full sm:w-auto"
-                >
-                  Save Profile
-                </Button>
-              </form>
-            </Card>
-          )}
-
-          {/* Change password card */}
-          <Card className="bg-surface border-border">
-            <h2 className="text-lg font-semibold mb-4 text-text">
-              Change Password
-            </h2>
-
-            {passwordSuccess && (
-              <Alert variant="success" className="mb-4 text-sm" role="status">
-                {passwordSuccess}
-              </Alert>
-            )}
-            {passwordError && (
-              <Alert variant="danger" className="mb-4 text-sm" role="alert">
-                {passwordError}
-              </Alert>
-            )}
-
-            <form
-              onSubmit={handlePasswordSubmit}
-              className="space-y-4"
-              noValidate
-            >
-              <FormField
-                label="Current password"
-                htmlFor="change-current-pwd"
-                required
-                error={passwordFieldErrors["change-current-pwd"]}
-              >
-                <Input
-                  id="change-current-pwd"
-                  type="password"
-                  autoComplete="current-password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  maxLength={128}
-                  required
-                  error={passwordFieldErrors["change-current-pwd"]}
-                  disabled={isSavingPassword}
-                />
-              </FormField>
-
-              <FormField
-                label="New password"
-                htmlFor="change-new-pwd"
-                required
-                error={passwordFieldErrors["change-new-pwd"]}
-              >
-                <Input
-                  id="change-new-pwd"
-                  type="password"
-                  autoComplete="new-password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  maxLength={128}
-                  required
-                  error={passwordFieldErrors["change-new-pwd"]}
-                  disabled={isSavingPassword}
-                />
-              </FormField>
-
-              <FormField
-                label="Confirm new password"
-                htmlFor="change-confirm-pwd"
-                required
-                error={passwordFieldErrors["change-confirm-pwd"]}
-              >
-                <Input
-                  id="change-confirm-pwd"
-                  type="password"
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  maxLength={128}
-                  required
-                  error={passwordFieldErrors["change-confirm-pwd"]}
-                  disabled={isSavingPassword}
-                />
-              </FormField>
-
-              <PasswordChecklist
-                password={newPassword}
-                confirmPassword={confirmPassword}
-              />
-
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={isSavingPassword}
-                disabled={isSavingPassword}
-                className="w-full sm:w-auto"
-              >
-                Update Password
-              </Button>
-            </form>
-          </Card>
-        </div>
-      </main>
+      <main>{content}</main>
     </div>
   );
 };

@@ -1,6 +1,6 @@
-import { ReceiptReviewQueueSection } from "../components/payments/ReceiptReviewQueueSection";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ReceiptReviewQueueSection } from "../components/payments/ReceiptReviewQueueSection";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -13,7 +13,10 @@ import {
 } from "../components/superadmin/GymManagementSection";
 import { DemoRequestSection } from "../components/superadmin/DemoRequestSection";
 import { FirstRunChecklistCard } from "../components/owner/FirstRunChecklistCard";
-import { GymBrandingSection } from "../components/owner/GymBrandingSection";
+import {
+  GymBrandingSection,
+  type GymSettingsSectionTab,
+} from "../components/owner/GymBrandingSection";
 import { StaffManagementSection } from "../components/owner/StaffManagementSection";
 import { MembershipPlansSection } from "../components/owner/MembershipPlansSection";
 import { PaymentGatewaySection } from "../components/owner/PaymentGatewaySection";
@@ -46,139 +49,57 @@ import { FitGateMessagesSection } from "../components/owner/FitGateMessagesSecti
 import { OwnerPlatformMessagesCard } from "../components/owner/OwnerPlatformMessagesCard";
 import { ExpensesSection } from "../components/expenses/ExpensesSection";
 import { ClassScheduleSection } from "../components/classes/ClassScheduleSection";
-import { ExternalLink, Search } from "lucide-react";
-import { ThemeToggle } from "../components/ui/ThemeToggle";
+import { SidebarNav } from "../components/dashboard/SidebarNav";
+import { buildFilteredNavigation } from "../components/dashboard/navigationConfig";
+import { ProfileScreen } from "./ProfileScreen";
+import {
+  ACCENT_COLOR_STORAGE_KEY,
+  DASHBOARD_ACCENT_PRESETS,
+  darkenHexColor,
+  getContrastForeground,
+  getSafeAccentColor,
+  getStoredThemeMode,
+  isValidHexColor,
+  saveThemeMode,
+  type ThemeMode,
+} from "../utils/theme";
+import {
+  ChevronDown,
+  LogOut,
+  MessageSquare,
+  Moon,
+  Palette,
+  Search,
+  Settings,
+  Sun,
+  UserCircle,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useOptionalTheme } from "../context/ThemeContext";
 import { getTenantFromHostname } from "../utils/tenant";
 
-interface NavItem {
+const SETTINGS_SUBTABS: Array<{
+  id: GymSettingsSectionTab | "payments";
   label: string;
   path: string;
-}
-
-const ROLE_NAV_ITEMS: Record<string, NavItem[]> = {
-  owner: [
-    { label: "Overview", path: "/dashboard" },
-    { label: "Members", path: "/members" },
-    { label: "Classes", path: "/classes" },
-    { label: "Check-in", path: "/check-in" },
-    { label: "Equipment", path: "/equipment" },
-    { label: "Payments", path: "/payments" },
-    { label: "Receipt reviews", path: "/receipt-reviews" },
-    { label: "Expenses & Reports", path: "/expenses" },
-    { label: "Bank transfers", path: "/bank-transfers" },
-    { label: "Plans", path: "/plans" },
-    { label: "Trainers", path: "/trainers" },
-    { label: "Assignments", path: "/assignments" },
-    { label: "Freeze requests", path: "/freezes" },
-    { label: "Staff", path: "/staff" },
-    { label: "Audit log", path: "/audit-log" },
-    { label: "Notices", path: "/notices" },
-    { label: "FitGate messages", path: "/platform-messages" },
-    { label: "Contact FitGate", path: "/support" },
-    { label: "Settings", path: "/settings" },
-  ],
-  manager: [
-    { label: "Overview", path: "/dashboard" },
-    { label: "Members", path: "/members" },
-    { label: "Classes", path: "/classes" },
-    { label: "Check-in", path: "/check-in" },
-    { label: "Equipment", path: "/equipment" },
-    { label: "Payments", path: "/payments" },
-    { label: "Receipt reviews", path: "/receipt-reviews" },
-    { label: "Expenses & Reports", path: "/expenses" },
-    { label: "Plans", path: "/plans" },
-    { label: "Trainers", path: "/trainers" },
-    { label: "Assignments", path: "/assignments" },
-    { label: "Freeze requests", path: "/freezes" },
-    { label: "Staff", path: "/staff" },
-    { label: "Audit log", path: "/audit-log" },
-    { label: "Notices", path: "/notices" },
-    { label: "Contact FitGate", path: "/support" },
-  ],
-  reception: [
-    { label: "Members", path: "/members" },
-    { label: "Classes", path: "/classes" },
-    { label: "Check-in", path: "/check-in" },
-    { label: "Equipment", path: "/equipment" },
-    { label: "Notices", path: "/notices" },
-  ],
-  trainer: [
-    { label: "Overview", path: "/dashboard" },
-    { label: "My classes", path: "/my-classes" },
-    { label: "My clients", path: "/my-clients" },
-    { label: "Member measurements", path: "/measurements" },
-    { label: "Equipment", path: "/equipment" },
-    { label: "Notices", path: "/notices" },
-  ],
-  member: [
-    { label: "Home", path: "/dashboard" },
-    { label: "Classes", path: "/classes" },
-    { label: "My membership", path: "/membership" },
-    { label: "Equipment", path: "/equipment" },
-    { label: "Freeze request", path: "/freeze-request" },
-    { label: "My payments", path: "/payments" },
-    { label: "Notices", path: "/notices" },
-    { label: "Profile", path: "/profile" },
-  ],
-  super_admin: [
-    { label: "Gyms", path: "/dashboard" },
-    { label: "Demo requests", path: "/platform/demo-requests" },
-    { label: "Audit log", path: "/platform/audit-log" },
-    { label: "Platform Notices", path: "/platform/notices" },
-    { label: "Support requests", path: "/platform/support" },
-    { label: "Profile", path: "/profile" },
-  ],
-};
-
-const ROLE_HOMES: Record<string, string> = {
-  super_admin: "/dashboard",
-  owner: "/dashboard",
-  manager: "/dashboard",
-  reception: "/members",
-  trainer: "/dashboard",
-  member: "/dashboard",
-};
-
-function getRelativeLuminance(hex: string): number {
-  const r = parseInt(hex.slice(1, 3), 16) / 255;
-  const g = parseInt(hex.slice(3, 5), 16) / 255;
-  const b = parseInt(hex.slice(5, 7), 16) / 255;
-  const toL = (c: number) =>
-    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  return 0.2126 * toL(r) + 0.7152 * toL(g) + 0.0722 * toL(b);
-}
-
-function getSafeBrandColor(hex?: string | null): string {
-  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) {
-    return "#2563EB";
-  }
-  const L = getRelativeLuminance(hex);
-  const surfaceL = 0.0071; // #0E1626
-  const ratio = (Math.max(L, surfaceL) + 0.05) / (Math.min(L, surfaceL) + 0.05);
-  if (ratio < 3.0) {
-    return "#2563EB";
-  }
-  return hex;
-}
-
-function getSafeLightBrandColor(hex: string): string {
-  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return "#2563EB";
-  const L = getRelativeLuminance(hex);
-  // Ensure at least 3.2:1 contrast against white (#ffffff, L = 1.0)
-  const ratio = (1.0 + 0.05) / (L + 0.05);
-  return ratio >= 3.2 ? hex : "#2563EB";
-}
-
-function getContrastTextOnHex(hex: string): string {
-  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return "#ffffff";
-  return getRelativeLuminance(hex) > 0.35 ? "#080B0F" : "#ffffff";
-}
+}> = [
+  { id: "branding", label: "Branding & Color", path: "/settings/branding" },
+  { id: "landing", label: "Landing Page", path: "/settings/landing" },
+  {
+    id: "operations",
+    label: "Operations & Alerts",
+    path: "/settings/operations",
+  },
+  { id: "payments", label: "Payments & Banks", path: "/settings/payments" },
+  {
+    id: "subscription",
+    label: "Gym Details & Plan",
+    path: "/settings/subscription",
+  },
+];
 
 export const DashboardScreen: React.FC = () => {
   const { user, dashboardConfig, capabilities, logout } = useAuth();
-  const { isDark } = useOptionalTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const tenant = getTenantFromHostname();
@@ -197,118 +118,118 @@ export const DashboardScreen: React.FC = () => {
     has_group_classes?: boolean;
   } | null>(null);
 
-  const safeBrandColor = getSafeBrandColor(gymBranding?.brand_color);
-
-  const ACCENT_PRESETS = useMemo(() => {
-    const presets = [
-      { name: "Neon Lime", hex: "#A3E635", lightHex: "#4D7C0F", lightHoverHex: "#3F6212", darkFg: "#080B0F" },
-      { name: "Electric Cyan", hex: "#06B6D4", lightHex: "#0E7490", lightHoverHex: "#155E75", darkFg: "#080B0F" },
-      { name: "Sunset Amber", hex: "#F59E0B", lightHex: "#B45309", lightHoverHex: "#92400E", darkFg: "#080B0F" },
-      { name: "Hot Magenta", hex: "#EC4899", lightHex: "#BE185D", lightHoverHex: "#9D174D", darkFg: "#ffffff" },
-      { name: "Royal Violet", hex: "#8B5CF6", lightHex: "#6D28D9", lightHoverHex: "#5B21B6", darkFg: "#ffffff" },
-    ];
-    if (safeBrandColor && !presets.some((p) => p.hex.toLowerCase() === safeBrandColor.toLowerCase())) {
-      const lightSafe = getSafeLightBrandColor(safeBrandColor);
-      presets.unshift({
-        name: "Gym Brand",
-        hex: safeBrandColor,
-        lightHex: lightSafe,
-        lightHoverHex: lightSafe,
-        darkFg: getContrastTextOnHex(safeBrandColor),
-      });
+  const { theme: ctxTheme, setTheme: setCtxTheme } = useOptionalTheme();
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getStoredThemeMode);
+  const prevCtxThemeRef = useRef(ctxTheme);
+  useEffect(() => {
+    if (ctxTheme !== prevCtxThemeRef.current) {
+      prevCtxThemeRef.current = ctxTheme;
+      setThemeMode(ctxTheme);
     }
-    return presets;
-  }, [safeBrandColor]);
-
+  }, [ctxTheme]);
   const [accentColor, setAccentColor] = useState<string>(() => {
     try {
-      return localStorage.getItem("fitgate_accent_color") || "#A3E635";
+      const saved = localStorage.getItem(ACCENT_COLOR_STORAGE_KEY);
+      if (isValidHexColor(saved)) return saved.toUpperCase();
     } catch {
-      return "#A3E635";
+      // Storage unavailable
     }
-  });
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const activePreset = useMemo(() => {
-    return (
-      ACCENT_PRESETS.find((p) => p.hex.toLowerCase() === accentColor.toLowerCase()) ||
-      ACCENT_PRESETS[0]
+    return getSafeAccentColor(
+      (dashboardConfig as { branding?: { brand_color?: string } } | null)
+        ?.branding?.brand_color
     );
-  }, [ACCENT_PRESETS, accentColor]);
+  });
 
-  const effectiveAccent = isDark ? activePreset.hex : activePreset.lightHex;
-  const effectiveAccentFg = isDark ? activePreset.darkFg : "#ffffff";
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [colorMenuOpen, setColorMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+  const colorMenuRef = useRef<HTMLDivElement>(null);
 
+  const role = user?.role || "member";
+  const caps = capabilities || dashboardConfig?.capabilities;
+
+  const {
+    primaryItem,
+    groups: navGroups,
+    helpItems,
+    flatItems: userRoleNav,
+    homePath,
+  } = useMemo(
+    () => buildFilteredNavigation(role, caps, gymBranding?.has_group_classes),
+    [role, caps, gymBranding?.has_group_classes]
+  );
+
+  const safeBrandColor = getSafeAccentColor(
+    gymBranding?.brand_color ||
+      (dashboardConfig as { branding?: { brand_color?: string } } | null)
+        ?.branding?.brand_color
+  );
+
+  const accentPresets = useMemo(() => {
+    const list = [...DASHBOARD_ACCENT_PRESETS];
+    if (
+      safeBrandColor &&
+      !list.some((p) => p.hex.toLowerCase() === safeBrandColor.toLowerCase())
+    ) {
+      list.unshift({ name: "Gym Brand", hex: safeBrandColor });
+    }
+    return list;
+  }, [safeBrandColor]);
+
+  // Sync accent color from saved gym branding if no manual override exists
   useEffect(() => {
-    if (typeof document === "undefined") return;
-    const rootStyle = document.documentElement.style;
-    rootStyle.setProperty("--brand-accent", activePreset.hex);
-    rootStyle.setProperty("--brand-accent-hover", activePreset.hex);
-    rootStyle.setProperty("--brand-accent-fg", activePreset.darkFg);
-    rootStyle.setProperty("--brand-accent-light", activePreset.lightHex);
-    rootStyle.setProperty("--brand-accent-light-hover", activePreset.lightHoverHex);
-  }, [activePreset]);
+    const serverColor = gymBranding?.brand_color;
+    if (!isValidHexColor(serverColor)) return;
+    try {
+      const saved = localStorage.getItem(ACCENT_COLOR_STORAGE_KEY);
+      if (!saved) {
+        setAccentColor(serverColor.toUpperCase());
+      }
+    } catch {
+      setAccentColor(serverColor.toUpperCase());
+    }
+  }, [gymBranding?.brand_color]);
+
+  // Close header dropdowns on outside click
+  useEffect(() => {
+    const handleOutside = (event: MouseEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setProfileMenuOpen(false);
+      }
+      if (
+        colorMenuRef.current &&
+        !colorMenuRef.current.contains(event.target as Node)
+      ) {
+        setColorMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const handleToggleTheme = () => {
+    setThemeMode((prev) => {
+      const next: ThemeMode = prev === "dark" ? "light" : "dark";
+      saveThemeMode(next);
+      setCtxTheme(next);
+      return next;
+    });
+  };
 
   const handleSelectAccent = (hex: string) => {
-    setAccentColor(hex);
+    const normalized = getSafeAccentColor(hex);
+    setAccentColor(normalized);
     try {
-      localStorage.setItem("fitgate_accent_color", hex);
+      localStorage.setItem(ACCENT_COLOR_STORAGE_KEY, normalized);
     } catch {
       // Storage unavailable
     }
   };
-
-  const role = user?.role || "member";
-  const userRoleNav = useMemo<
-    Array<{ label: string; path: string; icon?: React.ReactNode }>
-  >(() => {
-    const baseNav = ROLE_NAV_ITEMS[role] ||
-      (dashboardConfig?.navigation as Array<{
-        label: string;
-        path: string;
-        icon?: React.ReactNode;
-      }>) || [
-        { label: "Overview", path: "/dashboard" },
-        { label: "Profile", path: "/profile" },
-      ];
-    if (role === "super_admin") return baseNav;
-
-    const caps = capabilities || dashboardConfig?.capabilities;
-    return baseNav.filter((item) => {
-      if (caps) {
-        if (!caps.has_trainer_module && (
-          item.path === "/trainers" ||
-          item.path === "/assignments" ||
-          item.path === "/my-clients" ||
-          item.path === "/measurements"
-        )) {
-          return false;
-        }
-        if (!caps.has_group_classes && (
-          item.path === "/classes" ||
-          item.path === "/my-classes"
-        )) {
-          return false;
-        }
-        if (!caps.has_freeze && (
-          item.path === "/freezes" ||
-          item.path === "/freeze-request" ||
-          item.path === "/freeze"
-        )) {
-          return false;
-        }
-        if (!caps.has_notices && item.path === "/notices") {
-          return false;
-        }
-        if (!caps.has_expenses && item.path === "/expenses") {
-          return false;
-        }
-      } else if (gymBranding && gymBranding.has_group_classes === false) {
-        if (item.path === "/classes" || item.path === "/my-classes") return false;
-      }
-      return true;
-    });
-  }, [role, dashboardConfig?.navigation, dashboardConfig?.capabilities, capabilities, gymBranding]);
 
   const currentPath = location.pathname.replace(/\/+$/, "") || "/dashboard";
 
@@ -316,8 +237,10 @@ export const DashboardScreen: React.FC = () => {
   useEffect(() => {
     if (!user) return;
     const allowedPaths = userRoleNav.map((item) => item.path);
-    // Allow special paths
     allowedPaths.push("/profile");
+    if (role === "owner") {
+      allowedPaths.push("/settings");
+    }
     if (role === "super_admin") {
       allowedPaths.push("/platform/gyms");
       allowedPaths.push("/settings");
@@ -330,19 +253,18 @@ export const DashboardScreen: React.FC = () => {
     );
 
     if (!isAllowed) {
-      const home = ROLE_HOMES[role] || "/dashboard";
-      navigate(home, { replace: true });
+      navigate(homePath || "/dashboard", { replace: true });
     }
-  }, [currentPath, role, user, userRoleNav, navigate]);
+  }, [currentPath, role, user, userRoleNav, homePath, navigate]);
 
   useEffect(() => {
     if (role === "trainer" && capabilities?.has_trainer_module !== false) {
       getTrainerProfileMe()
         .then((t) => setTrainerWorkload(t))
-        .catch(() => { });
+        .catch(() => {});
       getMyClients()
         .then((c) => setTrainerClients(c))
-        .catch(() => { });
+        .catch(() => {});
     }
   }, [role, capabilities?.has_trainer_module]);
 
@@ -373,6 +295,18 @@ export const DashboardScreen: React.FC = () => {
     navigate("/login");
   };
 
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return userRoleNav
+      .filter(
+        (item) =>
+          item.label.toLowerCase().includes(q) ||
+          (item.group && item.group.toLowerCase().includes(q))
+      )
+      .slice(0, 6);
+  }, [searchQuery, userRoleNav]);
+
   const widgets = dashboardConfig?.widgets || [
     { id: "overview", title: "General Overview" },
   ];
@@ -384,9 +318,58 @@ export const DashboardScreen: React.FC = () => {
     : userRoleNav;
   const mobileMoreNav = isMobileMoreNeeded ? userRoleNav.slice(4) : [];
 
+  const renderSettingsPage = () => {
+    let activeTab: GymSettingsSectionTab | "payments" = "branding";
+    if (currentPath.startsWith("/settings/landing")) activeTab = "landing";
+    else if (currentPath.startsWith("/settings/operations"))
+      activeTab = "operations";
+    else if (currentPath.startsWith("/settings/payments"))
+      activeTab = "payments";
+    else if (currentPath.startsWith("/settings/subscription"))
+      activeTab = "subscription";
+
+    return (
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
+          {SETTINGS_SUBTABS.map((tab) => {
+            const isTabActive = activeTab === tab.id;
+            return (
+              <Link
+                key={tab.id}
+                to={tab.path}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition min-h-[38px] inline-flex items-center ${
+                  isTabActive
+                    ? "bg-primary text-[var(--on-primary,#FFFFFF)] shadow-xs"
+                    : "bg-surface border border-border text-text-muted hover:text-text hover:bg-surface-2"
+                }`}
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        {activeTab === "payments" ? (
+          <SectionErrorBoundary title="Payment Gateway">
+            <PaymentGatewaySection
+              onUpdated={() => setChecklistKey((k) => k + 1)}
+            />
+          </SectionErrorBoundary>
+        ) : (
+          <SectionErrorBoundary title="Gym Settings">
+            <GymBrandingSection
+              section={activeTab}
+              onUpdated={() => setChecklistKey((k) => k + 1)}
+              onAccentColorApplied={handleSelectAccent}
+            />
+          </SectionErrorBoundary>
+        )}
+      </div>
+    );
+  };
+
   // Determine current page render
   const renderCurrentPage = () => {
-    // 1. Member: Payment Complete page
     if (
       currentPath === "/membership/payment-complete" ||
       currentPath.startsWith("/membership/payment-complete")
@@ -398,7 +381,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 2. Member: My Membership page
     if (
       currentPath === "/membership" ||
       currentPath.startsWith("/membership/")
@@ -410,7 +392,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 2. Staff: Members management page
     if (currentPath === "/members" || currentPath.startsWith("/members/")) {
       return (
         <SectionErrorBoundary title="Members">
@@ -422,7 +403,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 2. Check-in page (Scanner & live list)
     if (currentPath.startsWith("/check-in")) {
       return (
         <SectionErrorBoundary title="Check-in">
@@ -431,7 +411,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 3. Payments ledger page
     if (currentPath.startsWith("/payments")) {
       if (role === "member") {
         return (
@@ -447,7 +426,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 4. Bank transfers page (unreconciled list)
     if (currentPath.startsWith("/bank-transfers")) {
       return (
         <SectionErrorBoundary title="Bank Transfers">
@@ -456,7 +434,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 5. Membership Plans page
     if (currentPath.startsWith("/plans")) {
       return (
         <SectionErrorBoundary title="Membership Plans">
@@ -467,7 +444,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 6. Freeze requests page (Staff) & Freeze request page (Member)
     if (
       currentPath === "/freeze-request" ||
       currentPath.startsWith("/freeze-request/") ||
@@ -490,7 +466,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 6b. Trainers Management page
     if (currentPath.startsWith("/trainers")) {
       return (
         <SectionErrorBoundary title="Trainers">
@@ -499,7 +474,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 6c. Trainer Assignments page
     if (currentPath.startsWith("/assignments")) {
       return (
         <SectionErrorBoundary title="Trainer Assignments">
@@ -508,7 +482,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 7. Staff Management page
     if (currentPath.startsWith("/staff")) {
       return (
         <SectionErrorBoundary title="Staff Management">
@@ -519,7 +492,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 8. Audit Log page
     if (
       currentPath.startsWith("/audit-log") ||
       currentPath.startsWith("/platform/audit-log")
@@ -534,26 +506,18 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 9. Settings page (Branding, payment gateway, freeze & reminder days)
-    if (currentPath.startsWith("/settings")) {
-      return (
-        <div className="space-y-6">
-          <SectionErrorBoundary title="Gym Branding & Settings">
-            <GymBrandingSection
-              onUpdated={() => setChecklistKey((k) => k + 1)}
-            />
-          </SectionErrorBoundary>
+    if (currentPath === "/settings" || currentPath.startsWith("/settings/")) {
+      return renderSettingsPage();
+    }
 
-          <SectionErrorBoundary title="Payment Gateway">
-            <PaymentGatewaySection
-              onUpdated={() => setChecklistKey((k) => k + 1)}
-            />
-          </SectionErrorBoundary>
-        </div>
+    if (currentPath === "/profile" || currentPath.startsWith("/profile/")) {
+      return (
+        <SectionErrorBoundary title="Account Settings">
+          <ProfileScreen embedded={true} />
+        </SectionErrorBoundary>
       );
     }
 
-    // 10b. Trainer: My clients
     if (currentPath.startsWith("/my-clients")) {
       return (
         <SectionErrorBoundary title="My Clients">
@@ -562,7 +526,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 11. Trainer: Member measurements
     if (currentPath.startsWith("/measurements")) {
       return (
         <SectionErrorBoundary title="Trainer Measurements">
@@ -571,7 +534,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Notice Board (Sprint 28)
     if (currentPath.startsWith("/notices")) {
       return (
         <SectionErrorBoundary title="Notice Board">
@@ -580,7 +542,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Equipment Catalog & Maintenance
     if (currentPath.startsWith("/equipment")) {
       return (
         <SectionErrorBoundary title="Gym Equipment">
@@ -589,7 +550,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Expenses & Reports (Sprint 29a)
     if (currentPath.startsWith("/expenses")) {
       return (
         <SectionErrorBoundary title="Expenses & Reports">
@@ -598,7 +558,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Group Classes (Sprint 26)
     if (currentPath.startsWith("/classes")) {
       return (
         <SectionErrorBoundary title="Group Classes">
@@ -607,7 +566,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Bank Receipt Reviews (Sprint 12d)
     if (currentPath.startsWith("/receipt-reviews")) {
       return (
         <SectionErrorBoundary title="Bank Receipt Reviews">
@@ -616,7 +574,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Trainer: My Classes (Sprint 26)
     if (currentPath.startsWith("/my-classes")) {
       return (
         <SectionErrorBoundary title="My Classes">
@@ -625,7 +582,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 11b. Super Admin: Platform Notices
     if (currentPath === "/platform/notices" && role === "super_admin") {
       return (
         <SectionErrorBoundary title="Platform Notices">
@@ -634,7 +590,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Super Admin: Support requests
     if (currentPath.startsWith("/platform/support") && role === "super_admin") {
       return (
         <SectionErrorBoundary title="Support Requests">
@@ -643,8 +598,10 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Gym: Contact FitGate (Owner & Manager)
-    if (currentPath.startsWith("/support") && (role === "owner" || role === "manager")) {
+    if (
+      currentPath.startsWith("/support") &&
+      (role === "owner" || role === "manager")
+    ) {
       return (
         <SectionErrorBoundary title="Contact FitGate">
           <ContactFitGateSection />
@@ -652,7 +609,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Gym: FitGate Messages (Owner)
     if (currentPath.startsWith("/platform-messages") && role === "owner") {
       return (
         <SectionErrorBoundary title="FitGate Messages">
@@ -661,7 +617,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 12. Super Admin: Demo requests
     if (currentPath.startsWith("/platform/demo-requests")) {
       return (
         <SectionErrorBoundary title="Demo Requests">
@@ -675,7 +630,6 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // 13. Default: /dashboard (Overview / Home / Gyms)
     if (role === "super_admin") {
       return (
         <SectionErrorBoundary title="Gyms">
@@ -695,7 +649,7 @@ export const DashboardScreen: React.FC = () => {
       );
     }
 
-    // Owner, Manager, Trainer: Overview (Short summary only: cards & checklist)
+    // Owner, Manager, Trainer Overview
     return (
       <div className="space-y-6">
         {role === "owner" && (
@@ -706,7 +660,8 @@ export const DashboardScreen: React.FC = () => {
             <SectionErrorBoundary title="First-run Checklist">
               <FirstRunChecklistCard
                 key={checklistKey}
-                onOpenBranding={() => navigate("/settings")}
+                onOpenBranding={() => navigate("/settings/branding")}
+                onOpenStaff={() => navigate("/staff")}
               />
             </SectionErrorBoundary>
           </>
@@ -715,9 +670,12 @@ export const DashboardScreen: React.FC = () => {
         {role === "trainer" ? (
           capabilities && !capabilities.has_trainer_module ? (
             <Card className="bg-surface border-border p-8 text-center space-y-3">
-              <h2 className="text-xl font-bold text-text">Trainer Module Not Enabled</h2>
+              <h2 className="text-xl font-bold text-text">
+                Trainer Module Not Enabled
+              </h2>
               <p className="text-sm text-text-muted max-w-md mx-auto">
-                The trainer module is not enabled for your gym. Please contact your gym administrator or owner for more information.
+                The trainer module is not enabled for your gym. Please contact
+                your gym administrator or owner for more information.
               </p>
             </Card>
           ) : (
@@ -749,7 +707,6 @@ export const DashboardScreen: React.FC = () => {
                 </div>
               </div>
 
-              {/* Overview Stat Cards (Item J: X of Y clients, clients with no measurements) */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Card className="bg-surface border-border p-5 space-y-1">
                   <span className="text-xs text-text-muted block">
@@ -762,7 +719,7 @@ export const DashboardScreen: React.FC = () => {
                         : `${trainerClients.length} clients`}
                     </span>
                     {trainerWorkload &&
-                      trainerWorkload.client_count >=
+                    trainerWorkload.client_count >=
                       trainerWorkload.max_clients ? (
                       <Badge variant="warning">At Capacity</Badge>
                     ) : (
@@ -799,7 +756,6 @@ export const DashboardScreen: React.FC = () => {
                 </Card>
               </div>
 
-              {/* Clients with no approved plan this week */}
               {(() => {
                 const clientsWithoutPlan = trainerClients.filter(
                   (c) => !c.has_approved_plan_this_week
@@ -839,8 +795,12 @@ export const DashboardScreen: React.FC = () => {
                         <table className="w-full text-xs text-left border-collapse">
                           <thead>
                             <tr className="border-b border-border text-text-muted">
-                              <th className="py-2 px-3 font-semibold">Client</th>
-                              <th className="py-2 px-3 font-semibold">Status</th>
+                              <th className="py-2 px-3 font-semibold">
+                                Client
+                              </th>
+                              <th className="py-2 px-3 font-semibold">
+                                Status
+                              </th>
                               <th className="py-2 px-3 font-semibold text-right">
                                 Action
                               </th>
@@ -867,7 +827,9 @@ export const DashboardScreen: React.FC = () => {
                                       />
                                     ) : (
                                       <div className="w-7 h-7 rounded-full bg-primary/20 text-primary font-bold flex items-center justify-center text-[10px] border border-border shrink-0">
-                                        {c.member_name.slice(0, 2).toUpperCase()}
+                                        {c.member_name
+                                          .slice(0, 2)
+                                          .toUpperCase()}
                                       </div>
                                     )}
                                     <span>{c.member_name}</span>
@@ -875,12 +837,14 @@ export const DashboardScreen: React.FC = () => {
                                 </td>
                                 <td className="py-2.5 px-3">
                                   {c.plan_status_this_week ===
-                                    "pending_review" ? (
+                                  "pending_review" ? (
                                     <Badge variant="warning">
                                       Draft waiting for your review
                                     </Badge>
                                   ) : (
-                                    <Badge variant="neutral">No draft yet</Badge>
+                                    <Badge variant="neutral">
+                                      No draft yet
+                                    </Badge>
                                   )}
                                 </td>
                                 <td className="py-2.5 px-3 text-right">
@@ -908,7 +872,6 @@ export const DashboardScreen: React.FC = () => {
                 );
               })()}
 
-              {/* 5 Newest Assigned Clients (Item J) */}
               <Card className="bg-surface border-border p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
@@ -1003,7 +966,7 @@ export const DashboardScreen: React.FC = () => {
         ) : role === "owner" || role === "manager" ? (
           <SectionErrorBoundary title="Operational Analytics">
             <AnalyticsOverviewSection
-              onUpgradeClick={() => navigate("/settings")}
+              onUpgradeClick={() => navigate("/settings/subscription")}
             />
           </SectionErrorBoundary>
         ) : (
@@ -1021,7 +984,7 @@ export const DashboardScreen: React.FC = () => {
                     <h3 className="font-semibold text-sm text-text">
                       {widget.title}
                     </h3>
-                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-primary" />
                   </div>
                   <p className="text-xs text-text-muted">
                     Live operational tracking
@@ -1035,271 +998,271 @@ export const DashboardScreen: React.FC = () => {
     );
   };
 
+  const displayUserName =
+    user?.full_name || user?.email?.split("@")[0] || "User";
+
+  const activeNavLabel =
+    currentPath === "/profile" || currentPath.startsWith("/profile/")
+      ? "Profile"
+      : userRoleNav.find(
+          (n) =>
+            currentPath === n.path ||
+            (n.path !== "/dashboard" && currentPath.startsWith(n.path + "/"))
+        )?.label || "Overview";
+
   return (
     <div
-      className="min-h-screen bg-bg text-text dark:bg-[#080B0F] dark:text-slate-100 flex flex-col md:flex-row pb-20 md:pb-0 w-full font-sans transition-colors duration-200"
+      className={`${
+        themeMode === "dark" ? "dark theme-dark" : ""
+      } min-h-screen bg-bg text-text flex flex-col md:flex-row pb-20 md:pb-0 w-full font-sans`}
       style={{
-        ["--brand-accent" as string]: activePreset.hex,
-        ["--brand-accent-hover" as string]: activePreset.hex,
-        ["--brand-accent-fg" as string]: activePreset.darkFg,
-        ["--brand-accent-light" as string]: activePreset.lightHex,
-        ["--brand-accent-light-hover" as string]: activePreset.lightHoverHex,
-        ["--accent-glow" as string]: `${effectiveAccent}33`,
+        ["--brand-accent" as string]: accentColor,
+        ["--brand-accent-hover" as string]: darkenHexColor(accentColor),
+        ["--brand-on-primary" as string]: getContrastForeground(accentColor),
+        ["--primary-fg" as string]: getContrastForeground(accentColor),
       }}
     >
-      {/* Desktop Pinned Left Sidebar (Static across all dashboard screens) */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-border dark:border-white/5 bg-surface dark:bg-[#0C0F14] shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto justify-between p-4 z-20 transition-colors duration-200">
-        <div className="space-y-5">
-          {/* Gym / Platform Branding at Top of Sidebar */}
-          <div className="flex items-center gap-3 px-2 pt-1 pb-4 border-b border-border dark:border-white/5">
-            {role === "super_admin" ? (
-              <div className="flex items-center gap-2.5">
-                <div
-                  className="w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shadow-md"
-                  style={{ backgroundColor: effectiveAccent, color: effectiveAccentFg }}
-                >
-                  FG
-                </div>
-                <div>
-                  <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white block leading-tight">
-                    FitGate Platform
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    Apex Governance
-                  </span>
-                </div>
-              </div>
-            ) : gymBranding?.logo ? (
-              <div className="flex items-center gap-2.5">
-                <img
-                  src={gymBranding.logo}
-                  alt={`${gymBranding.name || tenant} logo`}
-                  className="w-9 h-9 rounded-xl object-cover border border-border dark:border-white/10"
-                />
-                <div>
-                  <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white block leading-tight">
-                    {gymBranding.name || "FitGate Gym"}
-                  </span>
-                  {tenant && (
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                      {tenant}.fitgate
-                    </span>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2.5">
-                <div
-                  className="w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shadow-md"
-                  style={{
-                    backgroundColor: effectiveAccent,
-                    color: effectiveAccentFg,
+      <SidebarNav
+        role={role}
+        tenant={tenant}
+        gymBranding={gymBranding}
+        accentColor={accentColor}
+        currentPath={currentPath}
+        primaryItem={primaryItem}
+        groups={navGroups}
+        helpItems={helpItems}
+        userName={displayUserName}
+        onLogout={handleLogout}
+      />
+
+      {/* Main Workspace */}
+      <div className="flex-1 flex flex-col min-w-0 w-full bg-bg">
+        {/* Top Header Bar (Deskboard style: Greeting, Search, Theme & Accent, Messages, Notifications, User) */}
+        <header className="border-b border-border bg-surface/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3 sticky top-0 z-30 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold text-text truncate">
+              Welcome Back, {displayUserName}
+            </h1>
+            <div className="flex items-center gap-2 text-xs text-text-muted truncate">
+              <span>
+                {gymBranding?.name ||
+                  (role === "super_admin" ? "FitGate Platform" : "Gym Portal")}
+              </span>
+              <span>/</span>
+              <span className="font-semibold text-text">{activeNavLabel}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Functional Quick Jump Search */}
+            <div className="relative hidden lg:block">
+              <div className="flex items-center gap-2 bg-surface-2 border border-border rounded-xl px-3 py-1.5 text-xs text-text">
+                <Search className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                <input
+                  type="text"
+                  aria-label="Quick navigation search"
+                  placeholder="Search pages..."
+                  value={searchQuery}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && searchMatches.length > 0) {
+                      navigate(searchMatches[0].path);
+                      setSearchQuery("");
+                      setSearchFocused(false);
+                    }
                   }}
-                >
-                  {(gymBranding?.name || tenant || "FG").charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white block leading-tight">
-                    {gymBranding?.name || "FitGate"}
-                  </span>
-                  {tenant && (
-                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                      {tenant}.fitgate
-                    </span>
-                  )}
-                </div>
+                  className="bg-transparent border-none outline-none text-xs text-text placeholder-text-muted w-32 focus:w-48 transition-all"
+                />
               </div>
-            )}
-          </div>
 
-          {/* Navigation list */}
-          <div className="space-y-1">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-3 mb-2">
-              Navigation
-            </div>
-            <nav className="space-y-1">
-              {userRoleNav.map((item, idx) => {
-                const isActive =
-                  item.path === "/dashboard"
-                    ? currentPath === "/dashboard"
-                    : currentPath === item.path ||
-                    currentPath.startsWith(item.path + "/");
-
-                return (
-                  <Link
-                    key={idx}
-                    to={item.path}
-                    className={`flex items-center justify-between px-3.5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 min-h-[44px] ${isActive
-                      ? "bg-slate-900/[0.06] text-slate-950 border border-slate-200 dark:bg-white/[0.08] dark:text-white dark:border-white/10 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/[0.03]"
-                      }`}
-                  >
-                    <span>{item.label}</span>
-                    {isActive && (
-                      <span
-                        className="w-1.5 h-1.5 rounded-full"
-                        style={{
-                          backgroundColor: effectiveAccent,
-                          boxShadow: `0 0 8px ${effectiveAccent}`,
-                        }}
-                      />
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {role !== "super_admin" && (
-              <div className="pt-3 px-1">
-                <a
-                  href="/entry?preview=true"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-between px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 dark:text-slate-300 dark:bg-[#141822] dark:hover:bg-[#1A202E] dark:border-white/10 rounded-xl transition-colors"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                    <span>View Landing Page</span>
-                  </span>
-                  <span className="text-[10px] bg-slate-200/80 text-slate-700 dark:bg-white/10 px-1.5 py-0.5 rounded dark:text-slate-300 font-mono">
-                    Public
-                  </span>
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* User Profile & Logout at Bottom of Sidebar */}
-        <div className="pt-4 border-t border-border dark:border-white/5 px-2 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="min-w-0 pr-2">
-              <span className="text-sm font-bold text-slate-900 dark:text-white truncate block">
-                {user?.full_name || user?.email?.split("@")[0]}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 capitalize block">
-                {user?.role}
-              </span>
-            </div>
-            <Badge variant="primary">{user?.role}</Badge>
-          </div>
-
-          <div className="flex items-center gap-2 pt-1">
-            <Link
-              to="/profile"
-              className="flex-1 inline-flex items-center justify-center px-3 py-1.5 text-xs font-semibold bg-surface-2 border border-border text-slate-700 hover:bg-slate-200/70 dark:bg-white/5 dark:border-white/10 dark:text-slate-200 rounded-xl dark:hover:bg-white/10 transition min-h-[38px]"
-            >
-              Profile
-            </Link>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleLogout}
-              className="flex-1 text-xs font-semibold text-slate-600 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 min-h-[38px] bg-surface-2 border-border dark:bg-white/5 dark:border-white/10"
-            >
-              Log out
-            </Button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Workspace: Fills remaining width until the sidebar */}
-      <div className="flex-1 flex flex-col min-w-0 w-full overflow-hidden bg-bg dark:bg-[#080B0F] transition-colors duration-200">
-        {/* Top Header Bar across the main workspace */}
-        <header className="border-b border-border dark:border-white/5 bg-surface/90 dark:bg-[#0C0F14]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3 sticky top-0 z-30 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap transition-colors duration-200">
-          <div className="flex items-center gap-3 min-w-0">
-            {/* Mobile view brand display */}
-            <div className="md:hidden flex items-center gap-2">
-              <span className="font-extrabold text-base tracking-tight text-slate-900 dark:text-white truncate max-w-[150px]">
-                {gymBranding?.name || "FitGate"}
-              </span>
-              {tenant && (
-                <span className="text-xs font-mono text-slate-600 bg-slate-100 border border-slate-200 dark:text-slate-400 dark:bg-white/5 px-1.5 py-0.5 rounded dark:border-white/10 shrink-0">
-                  {tenant}
-                </span>
+              {searchFocused && searchMatches.length > 0 && (
+                <div className="absolute left-0 right-0 mt-1.5 bg-surface border border-border rounded-xl shadow-lg py-1 z-50">
+                  {searchMatches.map((match) => (
+                    <button
+                      key={match.path}
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        navigate(match.path);
+                        setSearchQuery("");
+                        setSearchFocused(false);
+                      }}
+                      className="w-full text-left px-3 py-2 text-xs hover:bg-surface-2 flex items-center justify-between gap-2"
+                    >
+                      <span className="font-medium text-text">
+                        {match.label}
+                      </span>
+                      {match.group && (
+                        <span className="text-[10px] text-text-muted">
+                          {match.group}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
 
-            {/* Desktop current section breadcrumb */}
-            <div className="hidden md:flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-slate-400 min-w-0">
-              <span className="truncate max-w-[160px]">{gymBranding?.name || (role === "super_admin" ? "FitGate Platform" : "Gym Portal")}</span>
-              <span className="text-slate-300 dark:text-slate-600 shrink-0">/</span>
-              <span className="text-slate-900 dark:text-white font-bold capitalize truncate">
-                {userRoleNav.find(n => n.path === currentPath || (n.path !== "/dashboard" && currentPath.startsWith(n.path)))?.label || "Overview"}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Search Input */}
-            <div className="hidden xl:flex items-center gap-2 bg-surface-2 border border-border text-slate-700 dark:bg-[#141820] dark:border-white/10 rounded-full px-3.5 py-1.5 text-xs dark:text-slate-200">
-              <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <input
-                type="text"
-                placeholder="Search anything..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-transparent border-none outline-none text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 w-28 focus:w-44 transition-all"
-              />
-            </div>
-
-            {/* Light / Dark Mode Switch */}
-            <ThemeToggle />
-
-            {/* Live Accent Theme Selector */}
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-2 border border-border dark:bg-[#141820] dark:border-white/10">
-              <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mr-0.5">
-                Accent
-              </span>
-              {ACCENT_PRESETS.map((preset) => (
-                <button
-                  key={preset.hex}
-                  type="button"
-                  title={preset.name}
-                  onClick={() => handleSelectAccent(preset.hex)}
-                  className={`w-3.5 h-3.5 rounded-full transition-transform hover:scale-125 ${accentColor === preset.hex
-                      ? "ring-2 ring-slate-900 dark:ring-white scale-110"
-                      : "opacity-80 hover:opacity-100"
-                    }`}
-                  style={{ backgroundColor: isDark ? preset.hex : preset.lightHex }}
-                />
-              ))}
-            </div>
-
-            {role !== "super_admin" && (
-              <a
-                href="/entry?preview=true"
-                target="_blank"
-                rel="noreferrer"
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-surface-2 hover:bg-slate-200/70 border border-border dark:text-slate-200 dark:bg-[#161A22] dark:hover:bg-[#1E232E] dark:border-white/10 transition shrink-0"
+            {/* Preferred Accent Color Picker (preserves per-gym / live color customization) */}
+            <div className="relative" ref={colorMenuRef}>
+              <button
+                type="button"
+                aria-label="Choose preferred accent color"
+                title="Preferred Color"
+                onClick={() => setColorMenuOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-2 border border-border hover:bg-border/40 transition min-h-[38px]"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                <span>Preview Landing Page</span>
-              </a>
+                <Palette className="w-3.5 h-3.5 text-text-muted" />
+                <span
+                  className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                  style={{ backgroundColor: accentColor }}
+                />
+              </button>
+
+              {colorMenuOpen && (
+                <div className="absolute right-0 mt-2 w-56 bg-surface border border-border rounded-2xl shadow-xl p-3 z-50 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                    Preferred Accent Color
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {accentPresets.map((preset) => (
+                      <button
+                        key={preset.hex}
+                        type="button"
+                        title={preset.name}
+                        onClick={() => {
+                          handleSelectAccent(preset.hex);
+                          setColorMenuOpen(false);
+                        }}
+                        className={`w-6 h-6 rounded-full border transition-transform hover:scale-110 ${
+                          accentColor.toUpperCase() === preset.hex.toUpperCase()
+                            ? "ring-2 ring-ring ring-offset-2 ring-offset-surface"
+                            : "border-black/20"
+                        }`}
+                        style={{ backgroundColor: preset.hex }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Dark / Light Mode Toggle */}
+            <button
+              type="button"
+              onClick={handleToggleTheme}
+              aria-label={
+                themeMode === "dark"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
+              title={
+                themeMode === "dark"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
+              className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface-2 border border-border text-text-muted hover:text-text transition"
+            >
+              {themeMode === "dark" ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+
+            {/* Support / Messages Shortcut */}
+            {(role === "owner" ||
+              role === "manager" ||
+              role === "super_admin") && (
+              <button
+                type="button"
+                aria-label="Support messages"
+                title={
+                  role === "super_admin"
+                    ? "Support requests"
+                    : "Contact FitGate"
+                }
+                onClick={() =>
+                  navigate(
+                    role === "super_admin" ? "/platform/support" : "/support"
+                  )
+                }
+                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface-2 border border-border text-text-muted hover:text-text transition"
+              >
+                <MessageSquare className="w-4 h-4" />
+              </button>
             )}
+
             <NotificationCenter />
 
-            {/* Mobile profile link */}
-            <div className="md:hidden flex items-center gap-2">
-              <Link
-                to="/profile"
-                className="inline-flex items-center justify-center px-2.5 py-1 text-xs bg-surface-2 border border-border text-slate-800 dark:bg-white/5 dark:border-white/10 dark:text-white rounded-xl min-h-[36px]"
+            {/* User Profile Dropdown */}
+            <div className="relative" ref={profileMenuRef}>
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl bg-surface-2 border border-border hover:bg-border/40 transition min-h-[38px]"
               >
-                Profile
-              </Link>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleLogout}
-                className="text-xs text-slate-600 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 min-h-[36px] px-2.5 bg-surface-2 border-border dark:bg-white/5 dark:border-white/10"
-              >
-                Log out
-              </Button>
+                <span
+                  className="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: accentColor,
+                    color: "var(--brand-on-primary, #FFFFFF)",
+                  }}
+                >
+                  {displayUserName.slice(0, 2).toUpperCase()}
+                </span>
+                <div className="hidden sm:block text-left leading-tight">
+                  <span className="text-xs font-semibold text-text block max-w-[110px] truncate">
+                    {displayUserName}
+                  </span>
+                  <span className="text-[10px] text-text-muted capitalize block">
+                    {role.replace("_", " ")}
+                  </span>
+                </div>
+                <ChevronDown className="w-3.5 h-3.5 text-text-muted hidden sm:block" />
+              </button>
+
+              {profileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-surface border border-border rounded-2xl shadow-xl py-1.5 z-50">
+                  <Link
+                    to="/profile"
+                    onClick={() => setProfileMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-text hover:bg-surface-2"
+                  >
+                    <UserCircle className="w-4 h-4 text-text-muted" />
+                    <span>Profile</span>
+                  </Link>
+                  {role === "owner" && (
+                    <Link
+                      to="/settings/branding"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-text hover:bg-surface-2"
+                    >
+                      <Settings className="w-4 h-4 text-text-muted" />
+                      <span>Gym Settings</span>
+                    </Link>
+                  )}
+                  <div className="my-1 border-t border-border" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      handleLogout();
+                    }}
+                    className="w-full text-left flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-danger hover:bg-danger/10"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Log out</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
 
-        {/* Dynamic Page Content: Full width until the sidebar */}
+        {/* Dynamic Page Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 overflow-y-auto w-full min-w-0 max-w-full">
           {renderCurrentPage()}
         </main>
@@ -1312,16 +1275,17 @@ export const DashboardScreen: React.FC = () => {
             item.path === "/dashboard"
               ? currentPath === "/dashboard"
               : currentPath === item.path ||
-              currentPath.startsWith(item.path + "/");
+                currentPath.startsWith(item.path + "/");
 
           return (
             <Link
               key={idx}
               to={item.path}
-              className={`flex flex-col items-center justify-center text-xs px-2 py-1 min-h-[44px] min-w-[44px] transition-colors ${isActive
-                ? "text-primary font-bold"
-                : "text-text-muted hover:text-text"
-                }`}
+              className={`flex flex-col items-center justify-center text-xs px-2 py-1 min-h-[44px] min-w-[44px] transition-colors ${
+                isActive
+                  ? "text-primary font-bold"
+                  : "text-text-muted hover:text-text"
+              }`}
             >
               <span className="font-medium text-center truncate max-w-[70px]">
                 {item.label}
@@ -1334,10 +1298,11 @@ export const DashboardScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowMoreMobile((prev) => !prev)}
-            className={`flex flex-col items-center justify-center text-xs px-2 py-1 min-h-[44px] min-w-[44px] transition-colors ${showMoreMobile
-              ? "text-primary font-bold"
-              : "text-text-muted hover:text-text"
-              }`}
+            className={`flex flex-col items-center justify-center text-xs px-2 py-1 min-h-[44px] min-w-[44px] transition-colors ${
+              showMoreMobile
+                ? "text-primary font-bold"
+                : "text-text-muted hover:text-text"
+            }`}
           >
             <span className="text-base leading-none">•••</span>
             <span className="text-[10px] mt-0.5">More</span>
@@ -1352,7 +1317,7 @@ export const DashboardScreen: React.FC = () => {
           onClick={() => setShowMoreMobile(false)}
         >
           <div
-            className="bg-surface border-t border-border p-4 rounded-t-xl space-y-2 max-h-[70vh] overflow-y-auto shadow-2xl"
+            className="bg-surface border-t border-border p-4 rounded-t-xl space-y-2 max-h-[75vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-border">
@@ -1377,12 +1342,18 @@ export const DashboardScreen: React.FC = () => {
                     key={idx}
                     to={item.path}
                     onClick={() => setShowMoreMobile(false)}
-                    className={`flex items-center px-4 py-3 text-sm rounded-lg min-h-[44px] ${isActive
-                      ? "bg-primary text-white font-semibold"
-                      : "text-text hover:bg-surface-2"
-                      }`}
+                    className={`flex items-center justify-between px-4 py-3 text-sm rounded-lg min-h-[44px] ${
+                      isActive
+                        ? "bg-primary text-[var(--on-primary,#FFFFFF)] font-semibold"
+                        : "text-text hover:bg-surface-2"
+                    }`}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {item.group && (
+                      <span className="text-[10px] opacity-75">
+                        {item.group}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
