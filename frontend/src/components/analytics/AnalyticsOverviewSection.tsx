@@ -6,6 +6,7 @@ import {
 } from "../../api/analytics";
 import { Card, Button, Badge, Modal, Spinner, Alert } from "../ui";
 import { ExportDataModal } from "../export/ExportDataModal";
+import { useOptionalTheme } from "../../context/ThemeContext";
 import {
   Users,
   Flame,
@@ -24,6 +25,7 @@ interface AnalyticsOverviewSectionProps {
 export const AnalyticsOverviewSection: React.FC<
   AnalyticsOverviewSectionProps
 > = ({ onUpgradeClick }) => {
+  const { isDark } = useOptionalTheme();
   const [data, setData] = useState<GymAnalyticsOverview | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,9 +56,9 @@ export const AnalyticsOverviewSection: React.FC<
 
   if (loading && !data) {
     return (
-      <div className="p-12 flex flex-col items-center justify-center space-y-3 bg-[#11141B] border border-white/5 rounded-2xl">
+      <div className="p-12 flex flex-col items-center justify-center space-y-3 bg-surface dark:bg-[#11141B] border border-border dark:border-white/5 rounded-2xl">
         <Spinner size="md" />
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-text-muted dark:text-slate-400">
           Loading live operational analytics...
         </p>
       </div>
@@ -95,7 +97,13 @@ export const AnalyticsOverviewSection: React.FC<
   const c3 = 2 * Math.PI * r3;
 
   // Donut chart calculation
-  const planColors = ["#A3E635", "#06B6D4", "#F59E0B", "#EC4899", "#8B5CF6"];
+  const planColors = isDark
+    ? ["#A3E635", "#06B6D4", "#F59E0B", "#EC4899", "#8B5CF6"]
+    : ["#4D7C0F", "#0891B2", "#D97706", "#DB2777", "#7C3AED"];
+  const splineStroke = isDark ? "#A3E635" : "#4D7C0F";
+  const ringCheckinColor = isDark ? "#A3E635" : "#65A30D";
+  const ringActiveColor = isDark ? "#06B6D4" : "#0891B2";
+  const ringOpsColor = isDark ? "#F59E0B" : "#D97706";
   const totalRev = data.revenue_by_plan?.reduce(
     (acc, p) => acc + (parseFloat(p.revenue) || 0),
     0
@@ -119,13 +127,13 @@ export const AnalyticsOverviewSection: React.FC<
   return (
     <div className="space-y-6" data-testid="analytics-overview-section">
       {/* Top Header / Action Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/5 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border dark:border-white/5 pb-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <span>Operational Overview</span>
-            <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-lime-400 animate-pulse" />
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Live operational metrics and membership performance for your gym.
           </p>
         </div>
@@ -134,7 +142,7 @@ export const AnalyticsOverviewSection: React.FC<
             size="sm"
             variant="secondary"
             onClick={() => setShowExportAttendanceModal(true)}
-            className="text-xs font-semibold bg-[#161A22] border-white/10 text-slate-300 hover:text-white"
+            className="text-xs font-semibold bg-surface dark:bg-[#161A22] border-border dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
           >
             Export Attendance CSV
           </Button>
@@ -143,7 +151,7 @@ export const AnalyticsOverviewSection: React.FC<
             variant="secondary"
             onClick={fetchAnalytics}
             disabled={loading}
-            className="text-xs font-semibold bg-[#161A22] border-white/10 text-slate-300 hover:text-white"
+            className="text-xs font-semibold bg-surface dark:bg-[#161A22] border-border dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
           >
             {loading ? <Spinner size="sm" /> : "Refresh"}
           </Button>
@@ -156,19 +164,19 @@ export const AnalyticsOverviewSection: React.FC<
         data.pending_receipt_reviews_count > 0
       ) && (
         <div
-          className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg backdrop-blur-sm"
+          className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm dark:shadow-lg backdrop-blur-sm"
           data-testid="pending-receipt-reviews-banner"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-500/20 border border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-white">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                 Receipts waiting for review:{" "}
                 {data.pending_receipt_reviews_count}
               </h4>
-              <p className="text-xs text-slate-300 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 Bank transfer receipts with mismatched details or awaiting
                 approval need statement verification.
               </p>
@@ -188,13 +196,13 @@ export const AnalyticsOverviewSection: React.FC<
          ========================================================================= */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch w-full">
         {/* HERO CARD */}
-        <div className="col-span-1 md:col-span-12 lg:col-span-6 xl:col-span-5 relative rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#131720] via-[#0E1118] to-[#141822] p-5 sm:p-6 shadow-2xl flex flex-col justify-between min-w-0">
+        <div className="col-span-1 md:col-span-12 lg:col-span-6 xl:col-span-5 relative rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-gradient-to-br from-white via-slate-50 to-emerald-50/50 dark:from-[#131720] dark:via-[#0E1118] dark:to-[#141822] p-5 sm:p-6 shadow-sm dark:shadow-2xl flex flex-col justify-between min-w-0">
           {/* Ambient Neon Glow */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-lime-500/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-lime-500/10 dark:bg-lime-500/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
           {/* Athletic 3D Figure Silhouette with Glowing Veins */}
-          <div className="hidden sm:block absolute right-0 top-2 bottom-0 w-40 lg:w-48 pointer-events-none opacity-40 xl:opacity-75 select-none overflow-hidden">
+          <div className="hidden sm:block absolute right-0 top-2 bottom-0 w-40 lg:w-48 pointer-events-none opacity-25 sm:opacity-30 dark:opacity-40 dark:xl:opacity-75 select-none overflow-hidden">
             <svg
               className="w-full h-full object-contain object-right"
               viewBox="0 0 200 240"
@@ -203,9 +211,9 @@ export const AnalyticsOverviewSection: React.FC<
             >
               <defs>
                 <linearGradient id="torsoGrad" x1="100" y1="20" x2="100" y2="220" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#2A303C" />
-                  <stop offset="0.6" stopColor="#171A21" />
-                  <stop offset="1" stopColor="#0B0D11" stopOpacity="0.2" />
+                  <stop stopColor={isDark ? "#2A303C" : "#94A3B8"} />
+                  <stop offset="0.6" stopColor={isDark ? "#171A21" : "#CBD5E1"} />
+                  <stop offset="1" stopColor={isDark ? "#0B0D11" : "#E2E8F0"} stopOpacity="0.2" />
                 </linearGradient>
                 <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
                   <feGaussianBlur stdDeviation="3" result="blur" />
@@ -216,140 +224,140 @@ export const AnalyticsOverviewSection: React.FC<
                 </filter>
               </defs>
               {/* Head & Neck */}
-              <circle cx="100" cy="35" r="16" fill="url(#torsoGrad)" stroke="#3E4756" strokeWidth="1.5" />
+              <circle cx="100" cy="35" r="16" fill="url(#torsoGrad)" stroke={isDark ? "#3E4756" : "#94A3B8"} strokeWidth="1.5" />
               <path d="M92 48 L108 48 L114 65 L86 65 Z" fill="url(#torsoGrad)" />
               {/* Shoulders & Traps */}
               <path
                 d="M86 65 L55 85 L40 120 L58 128 L68 100 L76 135 L90 140 L100 142 L110 140 L124 135 L132 100 L142 128 L160 120 L145 85 L114 65 Z"
                 fill="url(#torsoGrad)"
-                stroke="#333C4A"
+                stroke={isDark ? "#333C4A" : "#94A3B8"}
                 strokeWidth="1.2"
               />
               {/* Chest & Abs Contour */}
               <path
                 d="M76 102 C85 106 95 108 100 108 C105 108 115 106 124 102"
-                stroke="#475569"
+                stroke={isDark ? "#475569" : "#94A3B8"}
                 strokeWidth="1.5"
               />
               <path
                 d="M100 108 L100 185 M86 135 C94 137 106 137 114 135 M88 155 C94 157 106 157 112 155 M90 175 C95 177 105 177 110 175"
-                stroke="#334155"
+                stroke={isDark ? "#334155" : "#CBD5E1"}
                 strokeWidth="1.5"
               />
               {/* GLOWING NEON ENERGY VEINS */}
               <path
                 d="M72 88 Q88 92 100 96 Q112 92 128 88"
-                stroke="var(--brand-accent, #A3E635)"
+                stroke={splineStroke}
                 strokeWidth="2.5"
                 filter="url(#neonGlow)"
               />
               <path
                 d="M84 75 Q92 84 96 95"
-                stroke="var(--brand-accent, #A3E635)"
+                stroke={splineStroke}
                 strokeWidth="1.5"
                 filter="url(#neonGlow)"
               />
               <path
                 d="M116 75 Q108 84 104 95"
-                stroke="var(--brand-accent, #A3E635)"
+                stroke={splineStroke}
                 strokeWidth="1.5"
                 filter="url(#neonGlow)"
               />
               <path
                 d="M62 95 Q72 105 82 105"
-                stroke="var(--brand-accent, #A3E635)"
+                stroke={splineStroke}
                 strokeWidth="2"
                 filter="url(#neonGlow)"
               />
               <path
                 d="M138 95 Q128 105 118 105"
-                stroke="var(--brand-accent, #A3E635)"
+                stroke={splineStroke}
                 strokeWidth="2"
                 filter="url(#neonGlow)"
               />
-              <circle cx="100" cy="96" r="3.5" fill="var(--brand-accent, #A3E635)" filter="url(#neonGlow)" />
+              <circle cx="100" cy="96" r="3.5" fill={splineStroke} filter="url(#neonGlow)" />
             </svg>
           </div>
 
           {/* Left Text Header */}
           <div className="relative z-10 max-w-full sm:max-w-[70%]">
-            <span className="text-[11px] font-bold text-slate-400 block mb-1">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
               Live Operations
             </span>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight">
+              <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
                 Fitness Overview
               </h1>
-              <span className="w-2 h-2 rounded-full bg-lime-400 animate-pulse shadow-[0_0_8px_rgba(163,230,53,0.8)]" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-lime-400 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)] dark:shadow-[0_0_8px_rgba(163,230,53,0.8)]" />
             </div>
-            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
               Addis Ababa real-time attendance, active membership distribution, and confirmed cash flow.
             </p>
           </div>
 
           {/* 3 Floating Frosted Glass Pills (Kinora Style) */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 mt-5 pt-3 border-t border-white/5">
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 mt-5 pt-3 border-t border-slate-200 dark:border-white/5">
             {/* Pill 1: Active Members */}
-            <div className="backdrop-blur-md bg-white/[0.04] border border-white/10 hover:border-lime-400/40 rounded-xl p-2.5 sm:p-3 transition-all min-w-0">
+            <div className="backdrop-blur-md bg-white/85 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 hover:border-lime-600/40 dark:hover:border-lime-400/40 rounded-xl p-2.5 sm:p-3 transition-all min-w-0 shadow-xs">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1 truncate">
-                  <Users className="w-3 h-3 text-lime-400 shrink-0" />
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                  <Users className="w-3 h-3 text-lime-600 dark:text-lime-400 shrink-0" />
                   Active
                 </span>
-                <span className="shrink-0 text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-lime-500/20 text-lime-300">
+                <span className="shrink-0 text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-lime-100 text-lime-700 dark:bg-lime-500/20 dark:text-lime-300">
                   Optimal
                 </span>
               </div>
               <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
                 <span
-                  className="text-xl sm:text-2xl font-black text-white tracking-tight"
+                  className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight"
                   data-testid="stat-active-members"
                 >
                   {data.active_members}
                 </span>
-                <span className="text-[10px] text-slate-400 truncate">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   ({data.frozen_members} frozen)
                 </span>
               </div>
             </div>
 
             {/* Pill 2: Today's Check-ins */}
-            <div className="backdrop-blur-md bg-white/[0.04] border border-white/10 hover:border-cyan-400/40 rounded-xl p-2.5 sm:p-3 transition-all min-w-0">
+            <div className="backdrop-blur-md bg-white/85 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 hover:border-cyan-600/40 dark:hover:border-cyan-400/40 rounded-xl p-2.5 sm:p-3 transition-all min-w-0 shadow-xs">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1 truncate">
-                  <Flame className="w-3 h-3 text-cyan-400 shrink-0" />
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                  <Flame className="w-3 h-3 text-cyan-600 dark:text-cyan-400 shrink-0" />
                   Today
                 </span>
-                <span className="shrink-0 flex items-center gap-0.5 text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">
-                  <span className="w-1 h-1 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="shrink-0 flex items-center gap-0.5 text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300">
+                  <span className="w-1 h-1 rounded-full bg-cyan-600 dark:bg-cyan-400 animate-pulse" />
                   Live
                 </span>
               </div>
               <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
                 <span
-                  className="text-xl sm:text-2xl font-black text-cyan-400 tracking-tight"
+                  className="text-xl sm:text-2xl font-black text-cyan-600 dark:text-cyan-400 tracking-tight"
                   data-testid="stat-today-checkins"
                 >
                   {data.today_checkins}
                 </span>
-                <span className="text-[10px] text-slate-400">scans</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">scans</span>
               </div>
             </div>
 
             {/* Pill 3: Monthly Net Revenue */}
-            <div className="backdrop-blur-md bg-white/[0.04] border border-white/10 hover:border-emerald-400/40 rounded-xl p-2.5 sm:p-3 transition-all min-w-0">
+            <div className="backdrop-blur-md bg-white/85 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 hover:border-emerald-600/40 dark:hover:border-emerald-400/40 rounded-xl p-2.5 sm:p-3 transition-all min-w-0 shadow-xs">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-semibold text-slate-400 flex items-center gap-1 truncate">
-                  <DollarSign className="w-3 h-3 text-emerald-400 shrink-0" />
+                <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                  <DollarSign className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   Revenue
                 </span>
-                <span className="shrink-0 text-[9px] uppercase font-bold text-emerald-400">
+                <span className="shrink-0 text-[9px] uppercase font-bold text-emerald-600 dark:text-emerald-400">
                   {data.currency}
                 </span>
               </div>
               <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
                 <span
-                  className="text-lg sm:text-xl font-black text-emerald-400 tracking-tight truncate max-w-full"
+                  className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight truncate max-w-full"
                   data-testid="stat-monthly-revenue"
                 >
                   {Number(data.monthly_net_revenue).toLocaleString(undefined, {
@@ -357,20 +365,20 @@ export const AnalyticsOverviewSection: React.FC<
                     maximumFractionDigits: 2,
                   })}
                 </span>
-                <span className="text-[10px] text-slate-400">{data.currency}</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400">{data.currency}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* ACTIVITY PROGRESS RINGS CARD */}
-        <div className="col-span-1 md:col-span-6 lg:col-span-3 xl:col-span-4 bg-[#12151C] border border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-xl hover:border-white/10 transition min-w-0">
-          <div className="flex items-center justify-between pb-3 border-b border-white/5">
+        <div className="col-span-1 md:col-span-6 lg:col-span-3 xl:col-span-4 bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-sm dark:shadow-xl hover:border-slate-300 dark:hover:border-white/10 transition min-w-0">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
             <div>
-              <h3 className="text-sm font-bold text-white">Activity Progress</h3>
-              <p className="text-[11px] text-slate-400">Daily check-in target flow</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Activity Progress</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Daily check-in target flow</p>
             </div>
-            <span className="text-[11px] font-semibold text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
+            <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-2.5 py-1 rounded-full">
               Today
             </span>
           </div>
@@ -380,39 +388,39 @@ export const AnalyticsOverviewSection: React.FC<
             <div className="relative w-36 h-36 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 120 120">
                 {/* Track 1 */}
-                <circle cx="60" cy="60" r={r1} fill="none" stroke="rgba(255, 255, 255, 0.06)" strokeWidth="8" />
+                <circle cx="60" cy="60" r={r1} fill="none" stroke="currentColor" className="text-slate-200 dark:text-white/[0.06]" strokeWidth="8" />
                 <circle
                   cx="60"
                   cy="60"
                   r={r1}
                   fill="none"
-                  stroke="#A3E635"
+                  stroke={ringCheckinColor}
                   strokeWidth="8"
                   strokeDasharray={c1}
                   strokeDashoffset={c1 - c1 * checkinRatio}
                   strokeLinecap="round"
                 />
                 {/* Track 2 */}
-                <circle cx="60" cy="60" r={r2} fill="none" stroke="rgba(255, 255, 255, 0.06)" strokeWidth="8" />
+                <circle cx="60" cy="60" r={r2} fill="none" stroke="currentColor" className="text-slate-200 dark:text-white/[0.06]" strokeWidth="8" />
                 <circle
                   cx="60"
                   cy="60"
                   r={r2}
                   fill="none"
-                  stroke="#06B6D4"
+                  stroke={ringActiveColor}
                   strokeWidth="8"
                   strokeDasharray={c2}
                   strokeDashoffset={c2 - c2 * activeRatio}
                   strokeLinecap="round"
                 />
                 {/* Track 3 */}
-                <circle cx="60" cy="60" r={r3} fill="none" stroke="rgba(255, 255, 255, 0.06)" strokeWidth="8" />
+                <circle cx="60" cy="60" r={r3} fill="none" stroke="currentColor" className="text-slate-200 dark:text-white/[0.06]" strokeWidth="8" />
                 <circle
                   cx="60"
                   cy="60"
                   r={r3}
                   fill="none"
-                  stroke="#F59E0B"
+                  stroke={ringOpsColor}
                   strokeWidth="8"
                   strokeDasharray={c3}
                   strokeDashoffset={c3 - c3 * operationalRatio}
@@ -421,39 +429,39 @@ export const AnalyticsOverviewSection: React.FC<
               </svg>
 
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <Dumbbell className="w-5 h-5 text-lime-400 opacity-90" />
+                <Dumbbell className="w-5 h-5 text-lime-600 dark:text-lime-400 opacity-90" />
               </div>
             </div>
           </div>
 
           {/* 3 Metric Counters Below Rings */}
-          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/5 text-center">
-            <div className="p-2 rounded-xl bg-white/[0.02]">
-              <span className="text-[10px] font-semibold text-lime-400 flex items-center justify-center gap-1 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-lime-400 shrink-0" />
+          <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-white/5 text-center">
+            <div className="p-2 rounded-xl bg-slate-50 dark:bg-white/[0.02]">
+              <span className="text-[10px] font-semibold text-lime-700 dark:text-lime-400 flex items-center justify-center gap-1 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-lime-600 dark:bg-lime-400 shrink-0" />
                 Scans
               </span>
-              <span className="text-base sm:text-lg font-extrabold text-white mt-0.5 block">
+              <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 block">
                 {data.today_checkins}
               </span>
               <span className="text-[10px] text-slate-500 block truncate">/ 30 goal</span>
             </div>
-            <div className="p-2 rounded-xl bg-white/[0.02]">
-              <span className="text-[10px] font-semibold text-cyan-400 flex items-center justify-center gap-1 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+            <div className="p-2 rounded-xl bg-slate-50 dark:bg-white/[0.02]">
+              <span className="text-[10px] font-semibold text-cyan-700 dark:text-cyan-400 flex items-center justify-center gap-1 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-600 dark:bg-cyan-400 shrink-0" />
                 Active
               </span>
-              <span className="text-base sm:text-lg font-extrabold text-white mt-0.5 block">
+              <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 block">
                 {data.active_members}
               </span>
               <span className="text-[10px] text-slate-500 block truncate">members</span>
             </div>
-            <div className="p-2 rounded-xl bg-white/[0.02]">
-              <span className="text-[10px] font-semibold text-amber-400 flex items-center justify-center gap-1 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+            <div className="p-2 rounded-xl bg-slate-50 dark:bg-white/[0.02]">
+              <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 flex items-center justify-center gap-1 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 shrink-0" />
                 Frozen
               </span>
-              <span className="text-base sm:text-lg font-extrabold text-white mt-0.5 block">
+              <span className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 block">
                 {data.frozen_members}
               </span>
               <span className="text-[10px] text-slate-500 block truncate">paused</span>
@@ -462,13 +470,13 @@ export const AnalyticsOverviewSection: React.FC<
         </div>
 
         {/* CALORIES & MACROS / REVENUE & PLANS DONUT */}
-        <div className="col-span-1 md:col-span-6 lg:col-span-3 xl:col-span-3 bg-[#12151C] border border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-xl hover:border-white/10 transition min-w-0">
-          <div className="flex items-center justify-between pb-3 border-b border-white/5">
+        <div className="col-span-1 md:col-span-6 lg:col-span-3 xl:col-span-3 bg-white dark:bg-[#12151C] border border-slate-200 dark:border-white/5 rounded-2xl p-5 flex flex-col justify-between shadow-sm dark:shadow-xl hover:border-slate-300 dark:hover:border-white/10 transition min-w-0">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/5">
             <div>
-              <h3 className="text-sm font-bold text-white">Calories & Macros</h3>
-              <p className="text-[11px] text-slate-400">Revenue & tier distribution</p>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Calories & Macros</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Revenue & tier distribution</p>
             </div>
-            <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full uppercase">
+            <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-2.5 py-1 rounded-full uppercase">
               {data.currency}
             </span>
           </div>
@@ -477,7 +485,7 @@ export const AnalyticsOverviewSection: React.FC<
           <div className="py-3 flex items-center justify-center">
             <div className="relative w-36 h-36 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r={42} fill="none" stroke="rgba(255, 255, 255, 0.06)" strokeWidth="12" />
+                <circle cx="60" cy="60" r={42} fill="none" stroke="currentColor" className="text-slate-200 dark:text-white/[0.06]" strokeWidth="12" />
                 {donutSegments.length > 0 ? (
                   donutSegments.map((seg) => {
                     const circ = 2 * Math.PI * 42;
@@ -502,7 +510,7 @@ export const AnalyticsOverviewSection: React.FC<
                     cy="60"
                     r={42}
                     fill="none"
-                    stroke="#A3E635"
+                    stroke={ringCheckinColor}
                     strokeWidth="12"
                     strokeDasharray={2 * Math.PI * 42}
                     strokeDashoffset={0}
@@ -512,12 +520,12 @@ export const AnalyticsOverviewSection: React.FC<
 
               {/* Center Metric */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none p-2">
-                <span className="text-sm sm:text-base font-black text-white leading-tight">
+                <span className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">
                   {Number(data.monthly_net_revenue).toLocaleString(undefined, {
                     maximumFractionDigits: 0,
                   })}
                 </span>
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   {data.currency}
                 </span>
               </div>
@@ -526,35 +534,35 @@ export const AnalyticsOverviewSection: React.FC<
 
           {/* Legend / Locked State */}
           {data.has_analytics && data.revenue_by_plan ? (
-            <div className="space-y-1.5 pt-2 border-t border-white/5">
+            <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-white/5">
               {donutSegments.slice(0, 3).map((item, idx) => (
                 <div
                   key={item.plan_id}
-                  className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-white/[0.03]"
+                  className="flex items-center justify-between text-xs py-1 px-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-white/[0.03]"
                 >
                   <div className="flex items-center gap-2 truncate">
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{ backgroundColor: planColors[idx % planColors.length] }}
                     />
-                    <span className="font-semibold text-slate-300 truncate">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300 truncate">
                       Tier {idx + 1} ({item.percentage}%)
                     </span>
                   </div>
-                  <span className="font-bold text-slate-300 shrink-0 ml-2">
+                  <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0 ml-2">
                     {item.payment_count} payments
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="pt-2 border-t border-white/5 text-center space-y-2">
-              <h4 className="text-xs font-bold text-white">Visual Breakdown Locked</h4>
-              <p className="text-[11px] text-slate-400">
+            <div className="pt-2 border-t border-slate-100 dark:border-white/5 text-center space-y-2">
+              <h4 className="text-xs font-bold text-slate-900 dark:text-white">Visual Breakdown Locked</h4>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Growth or Pro unlocks visual distribution graphs and donut charts.
               </p>
               {onUpgradeClick && (
-                <Button size="sm" variant="secondary" onClick={onUpgradeClick} className="w-full text-xs font-bold bg-white/5 text-slate-200 border-white/10">
+                <Button size="sm" variant="secondary" onClick={onUpgradeClick} className="w-full text-xs font-bold bg-surface-2 text-slate-800 border-border dark:bg-white/5 dark:text-slate-200 dark:border-white/10">
                   Upgrade Tier
                 </Button>
               )}
