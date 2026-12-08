@@ -46,8 +46,10 @@ import { FitGateMessagesSection } from "../components/owner/FitGateMessagesSecti
 import { OwnerPlatformMessagesCard } from "../components/owner/OwnerPlatformMessagesCard";
 import { ExpensesSection } from "../components/expenses/ExpensesSection";
 import { ClassScheduleSection } from "../components/classes/ClassScheduleSection";
-import { ExternalLink, Search, Flame } from "lucide-react";
+import { ExternalLink, Search } from "lucide-react";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { useAuth } from "../context/AuthContext";
+import { useOptionalTheme } from "../context/ThemeContext";
 import { getTenantFromHostname } from "../utils/tenant";
 
 interface NavItem {
@@ -139,16 +141,20 @@ const ROLE_HOMES: Record<string, string> = {
   member: "/dashboard",
 };
 
-function getSafeBrandColor(hex?: string | null): string {
-  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) {
-    return "#2563EB";
-  }
+function getRelativeLuminance(hex: string): number {
   const r = parseInt(hex.slice(1, 3), 16) / 255;
   const g = parseInt(hex.slice(3, 5), 16) / 255;
   const b = parseInt(hex.slice(5, 7), 16) / 255;
   const toL = (c: number) =>
     c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  const L = 0.2126 * toL(r) + 0.7152 * toL(g) + 0.0722 * toL(b);
+  return 0.2126 * toL(r) + 0.7152 * toL(g) + 0.0722 * toL(b);
+}
+
+function getSafeBrandColor(hex?: string | null): string {
+  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    return "#2563EB";
+  }
+  const L = getRelativeLuminance(hex);
   const surfaceL = 0.0071; // #0E1626
   const ratio = (Math.max(L, surfaceL) + 0.05) / (Math.min(L, surfaceL) + 0.05);
   if (ratio < 3.0) {
@@ -157,8 +163,22 @@ function getSafeBrandColor(hex?: string | null): string {
   return hex;
 }
 
+function getSafeLightBrandColor(hex: string): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return "#2563EB";
+  const L = getRelativeLuminance(hex);
+  // Ensure at least 3.2:1 contrast against white (#ffffff, L = 1.0)
+  const ratio = (1.0 + 0.05) / (L + 0.05);
+  return ratio >= 3.2 ? hex : "#2563EB";
+}
+
+function getContrastTextOnHex(hex: string): string {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return "#ffffff";
+  return getRelativeLuminance(hex) > 0.35 ? "#080B0F" : "#ffffff";
+}
+
 export const DashboardScreen: React.FC = () => {
   const { user, dashboardConfig, capabilities, logout } = useAuth();
+  const { isDark } = useOptionalTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const tenant = getTenantFromHostname();
@@ -181,14 +201,21 @@ export const DashboardScreen: React.FC = () => {
 
   const ACCENT_PRESETS = useMemo(() => {
     const presets = [
-      { name: "Neon Lime", hex: "#A3E635" },
-      { name: "Electric Cyan", hex: "#06B6D4" },
-      { name: "Sunset Amber", hex: "#F59E0B" },
-      { name: "Hot Magenta", hex: "#EC4899" },
-      { name: "Royal Violet", hex: "#8B5CF6" },
+      { name: "Neon Lime", hex: "#A3E635", lightHex: "#4D7C0F", lightHoverHex: "#3F6212", darkFg: "#080B0F" },
+      { name: "Electric Cyan", hex: "#06B6D4", lightHex: "#0E7490", lightHoverHex: "#155E75", darkFg: "#080B0F" },
+      { name: "Sunset Amber", hex: "#F59E0B", lightHex: "#B45309", lightHoverHex: "#92400E", darkFg: "#080B0F" },
+      { name: "Hot Magenta", hex: "#EC4899", lightHex: "#BE185D", lightHoverHex: "#9D174D", darkFg: "#ffffff" },
+      { name: "Royal Violet", hex: "#8B5CF6", lightHex: "#6D28D9", lightHoverHex: "#5B21B6", darkFg: "#ffffff" },
     ];
     if (safeBrandColor && !presets.some((p) => p.hex.toLowerCase() === safeBrandColor.toLowerCase())) {
-      presets.unshift({ name: "Gym Brand", hex: safeBrandColor });
+      const lightSafe = getSafeLightBrandColor(safeBrandColor);
+      presets.unshift({
+        name: "Gym Brand",
+        hex: safeBrandColor,
+        lightHex: lightSafe,
+        lightHoverHex: lightSafe,
+        darkFg: getContrastTextOnHex(safeBrandColor),
+      });
     }
     return presets;
   }, [safeBrandColor]);
@@ -201,6 +228,26 @@ export const DashboardScreen: React.FC = () => {
     }
   });
   const [searchQuery, setSearchQuery] = useState("");
+
+  const activePreset = useMemo(() => {
+    return (
+      ACCENT_PRESETS.find((p) => p.hex.toLowerCase() === accentColor.toLowerCase()) ||
+      ACCENT_PRESETS[0]
+    );
+  }, [ACCENT_PRESETS, accentColor]);
+
+  const effectiveAccent = isDark ? activePreset.hex : activePreset.lightHex;
+  const effectiveAccentFg = isDark ? activePreset.darkFg : "#ffffff";
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--brand-accent", activePreset.hex);
+    rootStyle.setProperty("--brand-accent-hover", activePreset.hex);
+    rootStyle.setProperty("--brand-accent-fg", activePreset.darkFg);
+    rootStyle.setProperty("--brand-accent-light", activePreset.lightHex);
+    rootStyle.setProperty("--brand-accent-light-hover", activePreset.lightHoverHex);
+  }, [activePreset]);
 
   const handleSelectAccent = (hex: string) => {
     setAccentColor(hex);
