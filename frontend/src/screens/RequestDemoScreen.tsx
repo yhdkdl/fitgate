@@ -21,6 +21,7 @@ import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { FormField } from "../components/ui/FormField";
 import { Input } from "../components/ui/Input";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { getTenantFromHostname } from "../utils/tenant";
 
 import {
@@ -210,8 +211,17 @@ export const RequestDemoScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
+    <div className="min-h-screen bg-bg text-text py-8 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
       <div className="w-full max-w-4xl">
+        <div className="flex items-center justify-between mb-6">
+          <Link
+            to="/"
+            className="text-xs font-semibold text-text-muted hover:text-text transition-colors"
+          >
+            &larr; Back to FitGate
+          </Link>
+          <ThemeToggle />
+        </div>
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/20 text-primary font-bold text-2xl mb-3 border border-primary/30">
