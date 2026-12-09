@@ -37,6 +37,7 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
     it("renders 503 still being secured state when certificate is unconfirmed", async () => {
       vi.mocked(gymsApi.getPublicGymEntry).mockResolvedValue({
         still_securing: true,
+        is_demo: false,
         name: "Bole Power Fitness",
         online_payment_verified: false,
         has_group_classes: false,
@@ -67,6 +68,7 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
     it("renders 200 public entry portal with gym branding and sign in button", async () => {
       vi.mocked(gymsApi.getPublicGymEntry).mockResolvedValue({
         still_securing: false,
+        is_demo: false,
         gym_id: "gym-123",
         name: "Bole Power Fitness",
         subdomain: "bole-fitness",
@@ -176,6 +178,8 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
       has_ai_plans: false,
       has_analytics: false,
       has_group_classes: false,
+      has_notices: false,
+      has_expenses: false,
       has_multi_branch: false,
       freeze_days_cap: 30,
       freeze_days_allowed: 0,
@@ -187,6 +191,7 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
       show_unavailable_equipment: false,
       is_equipment_list_complete: false,
       telegram_channel: "",
+      disabled_roles: [],
       first_run_dismissed_at: null,
     };
 

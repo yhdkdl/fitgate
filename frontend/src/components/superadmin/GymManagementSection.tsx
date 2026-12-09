@@ -47,6 +47,7 @@ const TIER_PRICES: Record<string, string> = {
 export interface GymPrefillData {
   demo_request_id?: string;
   name?: string;
+  desired_tier?: string;
   contact_name?: string;
   contact_phone?: string;
   contact_email?: string;
@@ -475,6 +476,12 @@ export const GymManagementSection: React.FC<GymManagementSectionProps> = ({
         setOwnerEmailConfirm(prefillData.contact_email);
       }
       if (prefillData.location) setLocation(prefillData.location);
+      if (
+        prefillData.desired_tier === "starter" ||
+        prefillData.desired_tier === "growth"
+      ) {
+        setTier(prefillData.desired_tier);
+      }
       if (prefillData.demo_request_id)
         setDemoRequestId(prefillData.demo_request_id);
       setShowCreateModal(true);

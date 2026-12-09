@@ -237,6 +237,15 @@ class PublicDemoRequestSerializer(serializers.Serializer):
         max_length=100, required=False, allow_blank=True, default=""
     )
     email = serializers.EmailField(required=False, allow_blank=True, default="")
+    desired_tier = serializers.ChoiceField(
+        choices=[
+            (GymTenant.TIER_STARTER, "Starter"),
+            (GymTenant.TIER_GROWTH, "Growth"),
+        ],
+        required=False,
+        allow_blank=True,
+        default="",
+    )
     message = serializers.CharField(required=False, allow_blank=True, default="")
     website = serializers.CharField(
         required=False, allow_blank=True, default="", write_only=True
@@ -277,6 +286,7 @@ class DemoRequestSerializer(serializers.ModelSerializer):
             "phone",
             "city",
             "email",
+            "desired_tier",
             "message",
             "status",
             "notes",
@@ -294,6 +304,7 @@ class DemoRequestSerializer(serializers.ModelSerializer):
             "phone",
             "city",
             "email",
+            "desired_tier",
             "message",
             "handled_by",
             "handled_by_email",
@@ -331,6 +342,7 @@ class DemoRequestConvertResponseSerializer(serializers.Serializer):
     contact_phone = serializers.CharField()
     contact_email = serializers.EmailField()
     location = serializers.CharField()
+    desired_tier = serializers.CharField(required=False, allow_blank=True)
 
 
 class UploadMemberPhotoSerializer(serializers.Serializer):

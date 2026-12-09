@@ -164,6 +164,12 @@ describe("Sprint 4d: Public Platform Landing Page", () => {
       expect(
         screen.getByRole("heading", { name: /multi-branch gym networks/i })
       ).toBeInTheDocument();
+
+      const chapaImg = screen.getByAltText(/digital payments telebirr chapa/i);
+      expect(chapaImg).toHaveAttribute(
+        "src",
+        "/images/chapa-payments-preview.svg"
+      );
     });
 
     it("displays the three tiers with transparent yearly pricing and feature checklists", () => {

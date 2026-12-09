@@ -38,7 +38,9 @@ export const GymEntryScreen: React.FC = () => {
   const [data, setData] = useState<GymPublicEntryResponse | null>(null);
   const [securing, setSecuring] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [customization, setCustomization] = useState<GymLandingCustomization>({});
+  const [customization, setCustomization] = useState<GymLandingCustomization>(
+    {}
+  );
 
   // Redirect authenticated users to dashboard unless in explicit preview mode
   useEffect(() => {
@@ -66,7 +68,9 @@ export const GymEntryScreen: React.FC = () => {
         }
 
         // Load gym owner custom landing options from storage
-        const custom = getGymLandingCustomization(res.subdomain || tenant || res.gym_id);
+        const custom = getGymLandingCustomization(
+          res.subdomain || tenant || res.gym_id
+        );
         setCustomization(custom);
       } catch (err: unknown) {
         if (!isMounted) return;
@@ -82,6 +86,7 @@ export const GymEntryScreen: React.FC = () => {
           setSecuring(true);
           setData({
             still_securing: true,
+            is_demo: false,
             name: errObj.data?.detail || tenant || "Gym Portal",
             message:
               errObj.data?.message ||
@@ -112,7 +117,9 @@ export const GymEntryScreen: React.FC = () => {
       <div className="min-h-screen bg-[#070A11] flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-slate-700 border-t-[#A3E635] rounded-full animate-spin" />
-          <p className="text-sm font-semibold text-slate-400">Loading gym portal...</p>
+          <p className="text-sm font-semibold text-slate-400">
+            Loading gym portal...
+          </p>
         </div>
       </div>
     );
@@ -130,7 +137,9 @@ export const GymEntryScreen: React.FC = () => {
             <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-3">
               Still Being Secured
             </span>
-            <h1 className="text-2xl font-black text-white uppercase">Gym Portal</h1>
+            <h1 className="text-2xl font-black text-white uppercase">
+              Gym Portal
+            </h1>
             <p className="text-sm text-slate-400 mt-2">
               This gym portal is still being secured. Please check back shortly.
             </p>
@@ -223,20 +232,27 @@ export const GymEntryScreen: React.FC = () => {
             )}
             {(data.public_contact_phone || data.phone) && (
               <>
-                <span className="hidden sm:inline-block text-slate-600">&bull;</span>
+                <span className="hidden sm:inline-block text-slate-600">
+                  &bull;
+                </span>
                 <span className="flex items-center gap-1 text-slate-300">
                   <Phone className="w-3.5 h-3.5 text-[#A3E635]" />
                   <span>Tel: {data.public_contact_phone || data.phone}</span>
                 </span>
               </>
             )}
-            <span className="hidden md:inline-block text-slate-600">&bull;</span>
-            <span className="hidden md:inline-block">Hours: {operatingHours}</span>
+            <span className="hidden md:inline-block text-slate-600">
+              &bull;
+            </span>
+            <span className="hidden md:inline-block">
+              Hours: {operatingHours}
+            </span>
           </div>
 
           <div className="flex items-center gap-4">
             <span className="text-slate-400">
-              Currency: <strong className="text-white">{data.currency || "ETB"}</strong>
+              Currency:{" "}
+              <strong className="text-white">{data.currency || "ETB"}</strong>
             </span>
             <Link
               to="/login"
@@ -256,7 +272,9 @@ export const GymEntryScreen: React.FC = () => {
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
                 Still Being Secured
               </span>
-              <span className="font-bold text-white">Notice for Members and Staff:</span>
+              <span className="font-bold text-white">
+                Notice for Members and Staff:
+              </span>
               <span className="text-slate-300">
                 {data.message ||
                   "This gym portal is still being secured. Please check back shortly."}
@@ -314,7 +332,9 @@ export const GymEntryScreen: React.FC = () => {
             <a
               href="#programs"
               className="hover:text-white transition-colors py-2 focus-visible:ring-2 rounded"
-              style={{ ":hover": { color: brandAccent } } as React.CSSProperties}
+              style={
+                { ":hover": { color: brandAccent } } as React.CSSProperties
+              }
             >
               Programs
             </a>
@@ -463,7 +483,9 @@ export const GymEntryScreen: React.FC = () => {
                 {/* Key Pillars */}
                 <div className="pt-6 grid grid-cols-3 gap-6 border-t border-slate-800/80 max-w-xl">
                   <div>
-                    <div className="text-2xl sm:text-4xl font-black text-white">90s</div>
+                    <div className="text-2xl sm:text-4xl font-black text-white">
+                      90s
+                    </div>
                     <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
                       Dynamic QR Pass
                     </div>
@@ -480,7 +502,9 @@ export const GymEntryScreen: React.FC = () => {
                     </div>
                   </div>
                   <div>
-                    <div className="text-2xl sm:text-4xl font-black text-white">7 Days</div>
+                    <div className="text-2xl sm:text-4xl font-black text-white">
+                      7 Days
+                    </div>
                     <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
                       Facility Access
                     </div>
@@ -525,7 +549,9 @@ export const GymEntryScreen: React.FC = () => {
                           <div className="text-xs font-bold text-white uppercase tracking-wider">
                             Fast Entrance
                           </div>
-                          <div className="text-[10px] text-slate-400">Dynamic QR Scanner</div>
+                          <div className="text-[10px] text-slate-400">
+                            Dynamic QR Scanner
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2.5">
@@ -543,7 +569,9 @@ export const GymEntryScreen: React.FC = () => {
                           <div className="text-xs font-bold text-white uppercase tracking-wider">
                             Direct Payments
                           </div>
-                          <div className="text-[10px] text-slate-400">Telebirr &amp; Banks</div>
+                          <div className="text-[10px] text-slate-400">
+                            Telebirr &amp; Banks
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -597,7 +625,10 @@ export const GymEntryScreen: React.FC = () => {
             <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-4 flex items-center gap-3.5 hover:border-slate-700 transition">
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                style={{ backgroundColor: `${brandAccent}15`, color: brandAccent }}
+                style={{
+                  backgroundColor: `${brandAccent}15`,
+                  color: brandAccent,
+                }}
               >
                 <Dumbbell className="w-5 h-5" />
               </div>
@@ -614,7 +645,10 @@ export const GymEntryScreen: React.FC = () => {
             <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-4 flex items-center gap-3.5 hover:border-slate-700 transition">
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                style={{ backgroundColor: `${brandAccent}15`, color: brandAccent }}
+                style={{
+                  backgroundColor: `${brandAccent}15`,
+                  color: brandAccent,
+                }}
               >
                 <Users className="w-5 h-5" />
               </div>
@@ -631,7 +665,10 @@ export const GymEntryScreen: React.FC = () => {
             <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-4 flex items-center gap-3.5 hover:border-slate-700 transition">
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                style={{ backgroundColor: `${brandAccent}15`, color: brandAccent }}
+                style={{
+                  backgroundColor: `${brandAccent}15`,
+                  color: brandAccent,
+                }}
               >
                 <CalendarCheck className="w-5 h-5" />
               </div>
@@ -639,16 +676,17 @@ export const GymEntryScreen: React.FC = () => {
                 <div className="text-sm font-bold text-white uppercase tracking-wider">
                   Flexible Timings
                 </div>
-                <div className="text-xs text-slate-400">
-                  Open 7 days a week
-                </div>
+                <div className="text-xs text-slate-400">Open 7 days a week</div>
               </div>
             </div>
 
             <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-4 flex items-center gap-3.5 hover:border-slate-700 transition">
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                style={{ backgroundColor: `${brandAccent}15`, color: brandAccent }}
+                style={{
+                  backgroundColor: `${brandAccent}15`,
+                  color: brandAccent,
+                }}
               >
                 <Zap className="w-5 h-5" />
               </div>
@@ -681,7 +719,8 @@ export const GymEntryScreen: React.FC = () => {
                 Our Programs &amp; Amenities
               </h2>
               <p className="text-slate-400 text-base sm:text-lg mt-3">
-                Built to support lifters, athletes, and beginners with structured workouts and expert coaches.
+                Built to support lifters, athletes, and beginners with
+                structured workouts and expert coaches.
               </p>
             </div>
 
@@ -700,9 +739,12 @@ export const GymEntryScreen: React.FC = () => {
                     </div>
                   </div>
                   <div className="p-5">
-                    <h3 className="text-lg font-bold text-white mb-2">Strength &amp; Hypertrophy</h3>
+                    <h3 className="text-lg font-bold text-white mb-2">
+                      Strength &amp; Hypertrophy
+                    </h3>
                     <p className="text-xs text-slate-400 leading-relaxed">
-                      Barbells, free weights, Olympic racks, and targeted resistance machines for progressive overload.
+                      Barbells, free weights, Olympic racks, and targeted
+                      resistance machines for progressive overload.
                     </p>
                   </div>
                 </div>
@@ -732,9 +774,12 @@ export const GymEntryScreen: React.FC = () => {
                     </div>
                   </div>
                   <div className="p-5">
-                    <h3 className="text-lg font-bold text-white mb-2">Cardio &amp; Fat Loss</h3>
+                    <h3 className="text-lg font-bold text-white mb-2">
+                      Cardio &amp; Fat Loss
+                    </h3>
                     <p className="text-xs text-slate-400 leading-relaxed">
-                      High-intensity interval stations, treadmills, assault bikes, and stamina conditioning circuits.
+                      High-intensity interval stations, treadmills, assault
+                      bikes, and stamina conditioning circuits.
                     </p>
                   </div>
                 </div>
@@ -764,9 +809,12 @@ export const GymEntryScreen: React.FC = () => {
                     </div>
                   </div>
                   <div className="p-5">
-                    <h3 className="text-lg font-bold text-white mb-2">Trainer Coaching &amp; Metrics</h3>
+                    <h3 className="text-lg font-bold text-white mb-2">
+                      Trainer Coaching &amp; Metrics
+                    </h3>
                     <p className="text-xs text-slate-400 leading-relaxed">
-                      Dedicated coach guidance, standardized circumference metrics, body fat tracking, and form corrections.
+                      Dedicated coach guidance, standardized circumference
+                      metrics, body fat tracking, and form corrections.
                     </p>
                   </div>
                 </div>
@@ -797,7 +845,9 @@ export const GymEntryScreen: React.FC = () => {
                   </div>
                   <div className="p-5">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <h3 className="text-lg font-bold text-white">AI Workout Plans</h3>
+                      <h3 className="text-lg font-bold text-white">
+                        AI Workout Plans
+                      </h3>
                       {data.has_group_classes && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40">
                           Classes
@@ -805,7 +855,8 @@ export const GymEntryScreen: React.FC = () => {
                       )}
                     </div>
                     <p className="text-xs text-slate-400 leading-relaxed">
-                      Customized routine generation factoring in your personal goals, equipment, and coach approval.
+                      Customized routine generation factoring in your personal
+                      goals, equipment, and coach approval.
                     </p>
                   </div>
                 </div>
@@ -863,7 +914,10 @@ export const GymEntryScreen: React.FC = () => {
                   Your High-Performance Fitness Hub
                 </h2>
                 <p className="text-slate-400 text-base sm:text-lg leading-relaxed">
-                  We believe fitness is more than just a workout &mdash; it is a lifestyle. Our mission is to help you achieve your physical and athletic potential with modern machines, certified coaches, and touchless digital access.
+                  We believe fitness is more than just a workout &mdash; it is a
+                  lifestyle. Our mission is to help you achieve your physical
+                  and athletic potential with modern machines, certified
+                  coaches, and touchless digital access.
                 </p>
 
                 {/* Facility Details Cards */}
@@ -877,7 +931,8 @@ export const GymEntryScreen: React.FC = () => {
                         {data.location}
                       </div>
                       <div className="text-xs text-slate-400">
-                        Equipped with modern fitness equipment, lockers, and certified trainers.
+                        Equipped with modern fitness equipment, lockers, and
+                        certified trainers.
                       </div>
                     </div>
                   )}
@@ -918,7 +973,8 @@ export const GymEntryScreen: React.FC = () => {
                 Membership Plans
               </h2>
               <p className="text-slate-400 text-base sm:text-lg mt-3">
-                Select your preferred membership tier. All packages include touchless QR check-in and facility access.
+                Select your preferred membership tier. All packages include
+                touchless QR check-in and facility access.
               </p>
             </div>
 
@@ -936,7 +992,9 @@ export const GymEntryScreen: React.FC = () => {
                       }`}
                       style={{
                         borderColor: isFeatured ? brandAccent : undefined,
-                        boxShadow: isFeatured ? `0 12px 36px ${brandAccent}20` : undefined,
+                        boxShadow: isFeatured
+                          ? `0 12px 36px ${brandAccent}20`
+                          : undefined,
                       }}
                     >
                       <div>
@@ -989,21 +1047,35 @@ export const GymEntryScreen: React.FC = () => {
                             Included with Plan
                           </div>
                           <div className="flex items-start gap-2.5 text-sm text-slate-300">
-                            <Check className="w-4 h-4 shrink-0 mt-0.5" style={{ color: brandAccent }} />
+                            <Check
+                              className="w-4 h-4 shrink-0 mt-0.5"
+                              style={{ color: brandAccent }}
+                            />
                             <span>Full facility and machine access</span>
                           </div>
                           <div className="flex items-start gap-2.5 text-sm text-slate-300">
-                            <Check className="w-4 h-4 shrink-0 mt-0.5" style={{ color: brandAccent }} />
+                            <Check
+                              className="w-4 h-4 shrink-0 mt-0.5"
+                              style={{ color: brandAccent }}
+                            />
                             <span>Instant 90s dynamic QR entrance pass</span>
                           </div>
                           <div className="flex items-start gap-2.5 text-sm text-slate-300">
-                            <Check className="w-4 h-4 shrink-0 mt-0.5" style={{ color: brandAccent }} />
+                            <Check
+                              className="w-4 h-4 shrink-0 mt-0.5"
+                              style={{ color: brandAccent }}
+                            />
                             <span>Locker room and amenity access</span>
                           </div>
                           {plan.trainer_inclusive && (
                             <div className="flex items-start gap-2.5 text-sm text-slate-300">
-                              <Check className="w-4 h-4 shrink-0 mt-0.5" style={{ color: brandAccent }} />
-                              <span>Personal trainer coaching sessions included</span>
+                              <Check
+                                className="w-4 h-4 shrink-0 mt-0.5"
+                                style={{ color: brandAccent }}
+                              />
+                              <span>
+                                Personal trainer coaching sessions included
+                              </span>
                             </div>
                           )}
                         </div>
@@ -1014,7 +1086,9 @@ export const GymEntryScreen: React.FC = () => {
                           to={`/register?plan=${plan.id}`}
                           className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 text-sm font-extrabold uppercase tracking-wider rounded-xl transition min-h-[48px]"
                           style={{
-                            backgroundColor: isFeatured ? brandAccent : "#1E293B",
+                            backgroundColor: isFeatured
+                              ? brandAccent
+                              : "#1E293B",
                             color: isFeatured ? "#020617" : "#F8FAFC",
                           }}
                         >
@@ -1058,7 +1132,9 @@ export const GymEntryScreen: React.FC = () => {
                 >
                   <MapPin className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-white uppercase">Facility Address</h3>
+                <h3 className="text-xl font-bold text-white uppercase">
+                  Facility Address
+                </h3>
                 <p className="text-sm text-slate-300">
                   {data.location || "Central Addis Ababa, Ethiopia"}
                 </p>
@@ -1078,12 +1154,18 @@ export const GymEntryScreen: React.FC = () => {
                 >
                   <Phone className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-white uppercase">Direct Contact</h3>
+                <h3 className="text-xl font-bold text-white uppercase">
+                  Direct Contact
+                </h3>
                 <p className="text-sm text-slate-300">
-                  Front desk: {data.public_contact_phone || data.phone || "Contact via reception"}
+                  Front desk:{" "}
+                  {data.public_contact_phone ||
+                    data.phone ||
+                    "Contact via reception"}
                 </p>
                 <p className="text-xs text-slate-400">
-                  Call or visit reception for inquiries, group rates, or trainer sessions.
+                  Call or visit reception for inquiries, group rates, or trainer
+                  sessions.
                 </p>
               </div>
 
@@ -1098,10 +1180,13 @@ export const GymEntryScreen: React.FC = () => {
                 >
                   <CalendarCheck className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-white uppercase">Operating Hours</h3>
+                <h3 className="text-xl font-bold text-white uppercase">
+                  Operating Hours
+                </h3>
                 <p className="text-sm text-slate-300">{operatingHours}</p>
                 <p className="text-xs text-slate-400">
-                  Open through holidays and weekends with uninterrupted badge entry.
+                  Open through holidays and weekends with uninterrupted badge
+                  entry.
                 </p>
               </div>
             </div>
@@ -1120,7 +1205,8 @@ export const GymEntryScreen: React.FC = () => {
                   Ready to Reach Your Goals at {data.name}?
                 </h3>
                 <p className="text-slate-950 font-semibold text-sm sm:text-base mt-1">
-                  Register online and receive your instant digital entrance pass.
+                  Register online and receive your instant digital entrance
+                  pass.
                 </p>
               </div>
               <Link
@@ -1185,7 +1271,8 @@ export const GymEntryScreen: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <div>
-              &copy; {new Date().getFullYear()} {data.name}. Powered by FitGate Platform.
+              &copy; {new Date().getFullYear()} {data.name}. Powered by FitGate
+              Platform.
             </div>
             <div className="flex items-center gap-6">
               <span>Dynamic QR Check-in</span>

@@ -145,6 +145,55 @@ describe("Sprint 4a: Public Demo Requests and Super Admin Lead Section", () => {
         )
       ).toBeInTheDocument();
     });
+
+    it("allows selecting a platform plan for the demo request", async () => {
+      vi.mocked(demoApi.submitPublicDemoRequest).mockResolvedValue({
+        detail: "demo_request_received",
+        id: "demo-uuid-456",
+      });
+
+      render(
+        <BrowserRouter>
+          <RequestDemoScreen />
+        </BrowserRouter>
+      );
+
+      await userEvent.type(
+        screen.getByLabelText(/^gym name/i),
+        "Growth Fit Club"
+      );
+      await userEvent.type(
+        screen.getByLabelText(/^contact person/i),
+        "Selam Tadesse"
+      );
+      await userEvent.type(
+        screen.getByLabelText(/^phone number/i),
+        "+251911223355"
+      );
+
+      const growthOption = screen.getByRole("radio", { name: /growth/i });
+      await userEvent.click(growthOption);
+      expect(growthOption).toHaveAttribute("aria-checked", "true");
+
+      fireEvent.click(
+        screen.getByRole("button", { name: /request live demo/i })
+      );
+
+      await waitFor(() => {
+        expect(demoApi.submitPublicDemoRequest).toHaveBeenCalledWith({
+          gym_name: "Growth Fit Club",
+          contact_name: "Selam Tadesse",
+          phone: "+251911223355",
+          city: "",
+          email: "",
+          desired_tier: "growth",
+          message: "",
+          website: "",
+        });
+      });
+
+      expect(await screen.findByText(/requested plan:/i)).toBeInTheDocument();
+    });
   });
 
   describe("DemoRequestSection", () => {
@@ -156,6 +205,7 @@ describe("Sprint 4a: Public Demo Requests and Super Admin Lead Section", () => {
         phone: "+251911111111",
         city: "Addis Ababa",
         email: "arsho@example.com",
+        desired_tier: "growth" as const,
         message: "Need 2 biometric scanners.",
         status: "new" as const,
         notes: "",

@@ -10,17 +10,18 @@ import {
   CreditCard,
   Dumbbell,
   ExternalLink,
-  Flame,
+  Layers,
+  Lock,
   QrCode,
   ShieldCheck,
+  Sparkles,
   Star,
-  Users,
+  TrendingUp,
   X,
   Zap,
 } from "lucide-react";
 import { PLATFORM_PRICING_TIERS } from "../config/platformPricing";
 import { buildTenantUrl, validateSubdomain } from "../utils/tenant";
-import LightRays from "../components/ui/LightRays";
 
 export const LandingScreen: React.FC = () => {
   const [gymSubdomain, setGymSubdomain] = useState("");
@@ -56,7 +57,7 @@ export const LandingScreen: React.FC = () => {
     if (!validation.valid || !validation.subdomain) {
       setGymError(
         validation.error ||
-        "Please enter a valid gym subdomain (letters, numbers, and hyphens only)."
+          "Please enter a valid gym subdomain (letters, numbers, and hyphens only)."
       );
       return;
     }
@@ -67,7 +68,6 @@ export const LandingScreen: React.FC = () => {
     }
   };
 
-  // Preview helper for apex/port display
   const currentHost =
     typeof window !== "undefined" ? window.location.hostname : "localhost";
   const currentPort =
@@ -80,90 +80,94 @@ export const LandingScreen: React.FC = () => {
       : `.${currentHost}${currentPort}`;
 
   return (
-    <div className="min-h-screen bg-[#070A11] text-slate-100 selection:bg-[#A3E635] selection:text-slate-950 flex flex-col font-sans w-full overflow-x-hidden">
-      {/* Top Utility Announcement Ribbon - Full Width */}
-      <div className="w-full bg-[#0D1424] border-b border-slate-800/80 px-4 sm:px-8 lg:px-12 py-2.5 text-xs text-slate-400">
-        <div className="w-full max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-slate-300">
-              <span className="w-2 h-2 rounded-full bg-[#A3E635] animate-pulse" />
-              <span>Addis Ababa, Ethiopia</span>
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-blue-600 selection:text-white flex flex-col font-sans w-full overflow-x-hidden">
+      {/* B2B Platform Announcement Bar */}
+      <div className="w-full bg-slate-900 text-slate-300 px-4 sm:px-8 lg:px-12 py-2.5 text-xs">
+        <div className="w-full max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span>FitGate Cloud Platform for Gym Owners</span>
             </span>
-            <span className="hidden sm:inline-block text-slate-600">&bull;</span>
-            <span className="hidden sm:inline-block">Tel: +251 911 223 344</span>
-            <span className="hidden md:inline-block text-slate-600">&bull;</span>
-            <span className="hidden md:inline-block">Chapa, Telebirr &amp; CBE Birr Integrated</span>
+            <span className="hidden sm:inline-block text-slate-600">•</span>
+            <span className="hidden sm:inline-block text-slate-300">
+              Built for Ethiopian Fitness Centers • Chapa, Telebirr &amp; CBE
+              Birr Ready
+            </span>
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="text-[#A3E635] font-semibold">RFC 6761 Multi-Tenant Engine</span>
+            <a
+              href="#find-gym"
+              className="text-slate-300 hover:text-white transition font-medium"
+            >
+              Looking for your gym&apos;s member login?
+            </a>
             <Link
               to="/request-demo"
-              className="text-white hover:text-[#A3E635] transition font-bold"
+              className="text-blue-400 hover:text-blue-300 transition font-bold"
             >
-              Book Setup &rarr;
+              Book Onboarding &rarr;
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Sticky Header - Full Width */}
-      <header className="sticky top-0 z-40 bg-[#070A11]/95 backdrop-blur-md border-b border-slate-800/80 w-full">
-        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 h-20 flex items-center justify-between">
+      {/* Clean Light SaaS Navigation Header */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 w-full">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-20 flex items-center justify-between">
           <Link
             to="/"
-            className="flex items-center gap-3 text-white hover:text-[#A3E635] transition-colors focus-visible:ring-2 focus-visible:ring-[#A3E635] rounded-lg p-1"
+            className="flex items-center gap-3 text-slate-900 hover:opacity-90 transition focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg p-1"
             aria-label="FitGate Platform Home"
           >
-            <div className="w-11 h-11 rounded-xl bg-[#A3E635] flex items-center justify-center text-slate-950 font-black shadow-lg shadow-[#A3E635]/20">
-              <Dumbbell className="w-6 h-6 stroke-[2.5]" />
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-black shadow-md shadow-blue-600/20">
+              <Dumbbell className="w-6 h-6 stroke-[2.25]" />
             </div>
             <div>
-              <span className="text-2xl font-black tracking-tight block leading-tight text-white">
-                FIT<span className="text-[#A3E635]">GATE</span>
+              <span className="text-2xl font-black tracking-tight block leading-tight text-slate-900">
+                Fit<span className="text-blue-600">Gate</span>
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block leading-tight">
-                Gym Operating System
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block leading-tight">
+                SaaS Platform for Gyms
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
           <nav
             aria-label="Platform navigation"
-            className="hidden md:flex items-center gap-8 text-sm font-semibold tracking-wide text-slate-300"
+            className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600"
           >
             <a
               href="#features"
-              className="hover:text-[#A3E635] transition-colors py-2 focus-visible:ring-2 focus-visible:ring-[#A3E635] rounded"
+              className="hover:text-blue-600 transition-colors py-2 focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
             >
               Features
             </a>
             <a
               href="#how-it-works"
-              className="hover:text-[#A3E635] transition-colors py-2 focus-visible:ring-2 focus-visible:ring-[#A3E635] rounded"
+              className="hover:text-blue-600 transition-colors py-2 focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
             >
               How It Works
             </a>
             <a
               href="#pricing"
-              className="hover:text-[#A3E635] transition-colors py-2 focus-visible:ring-2 focus-visible:ring-[#A3E635] rounded"
+              className="hover:text-blue-600 transition-colors py-2 focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
             >
               Pricing
             </a>
             <a
               href="#find-gym"
-              className="hover:text-[#A3E635] transition-colors py-2 focus-visible:ring-2 focus-visible:ring-[#A3E635] rounded"
+              className="hover:text-blue-600 transition-colors py-2 focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
             >
               Go to My Gym
             </a>
           </nav>
 
-          {/* Action Button */}
           <div className="flex items-center gap-3">
             <Link
               to="/request-demo"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-extrabold uppercase tracking-wider text-slate-950 bg-[#A3E635] hover:bg-[#BEF264] active:bg-[#A3E635] rounded-xl shadow-lg shadow-[#A3E635]/25 transition-all focus-visible:ring-2 focus-visible:ring-[#A3E635] min-h-[44px]"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl shadow-md shadow-blue-600/20 transition-all focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[44px]"
             >
               <span>Request a Demo</span>
               <ArrowRight className="w-4 h-4" />
@@ -173,63 +177,43 @@ export const LandingScreen: React.FC = () => {
       </header>
 
       <main className="flex-1 w-full">
-        {/* Hero Section with React Bits <LightRays /> Background - Full Width */}
-        <section className="relative overflow-hidden w-full border-b border-slate-800/80 bg-[#070A11] min-h-[85vh] flex flex-col justify-center">
-          {/* Background: WebGL2 LightRays & Atmospheric Glows */}
-          <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-            <LightRays
-              raysOrigin="top-center"
-              raysColor="#A3E635"
-              raysSpeed={0.8}
-              lightSpread={0.65}
-              rayLength={3.2}
-              rayDensity={1.2}
-              glow={0.55}
-              haze={0.3}
-              atmosphere={0.85}
-              intensity={1.15}
-              followMouse={true}
-              mouseInfluence={0.12}
-              noiseAmount={0.04}
-              distortion={0.06}
-              pulsating={false}
-              cursorShadow={true}
-              clickPulse={true}
-              intro={true}
-              lightMode={false}
-              opacity={0.8}
-            />
-            {/* Ambient gradients to blend seamlessly into carbon obsidian */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#070A11] via-transparent to-black/30 pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#070A11]/40 to-[#070A11] pointer-events-none" />
-          </div>
+        {/* B2B SaaS Hero Section (Distinct Clean Light Architecture + Software Console Preview) */}
+        <section className="relative overflow-hidden w-full border-b border-slate-200 bg-gradient-to-b from-white via-[#F8FAFC] to-[#EFF6FF]/60">
+          {/* Subtle SaaS architectural grid backdrop */}
+          <div
+            className="absolute inset-0 pointer-events-none opacity-45"
+            style={{
+              backgroundImage: "radial-gradient(#CBD5E1 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+            }}
+          />
 
-          {/* Foreground Hero Content */}
-          <div className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-              {/* Left Column: Powerful Copy */}
-              <div className="lg:col-span-7 space-y-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#A3E635]/10 border border-[#A3E635]/30 text-xs font-bold uppercase tracking-wider text-[#A3E635]">
-                  <Flame className="w-4 h-4" />
-                  <span>Train Hard. Operate Smarter.</span>
+          <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+              {/* Left Column: B2B SaaS Value Proposition */}
+              <div className="lg:col-span-6 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold uppercase tracking-wider text-blue-700">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>B2B Software for Fitness Operators</span>
                 </div>
 
-                <h1 className="text-4xl sm:text-6xl xl:text-7xl font-black tracking-tight text-white uppercase leading-[1.06]">
+                <h1 className="text-4xl sm:text-5xl xl:text-6xl font-black tracking-tight text-slate-900 leading-[1.08]">
                   The Modern All-in-One{" "}
-                  <span className="text-[#A3E635]">Operating System</span> for Gyms
+                  <span className="text-blue-600">Operating System</span> for
+                  Gyms
                 </h1>
 
-                <p className="text-base sm:text-lg text-slate-300/90 font-normal leading-relaxed max-w-2xl">
-                  Replace paper attendance registers, unverified member access,
-                  and manual cash tracking with FitGate. Equip trainers, automate
-                  QR check-ins, generate AI workout plans, and accept digital
-                  payments under your gym&apos;s own dedicated web address.
+                <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                  Launch your own branded gym portal on its dedicated subdomain.
+                  Automate dynamic QR check-ins, Chapa and bank-transfer
+                  receipts, trainer rosters, and AI workout plans—all in one
+                  cloud workspace built for Ethiopian gyms.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
                   <Link
                     to="/request-demo"
-                    className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-extrabold uppercase tracking-wider text-slate-950 bg-[#A3E635] hover:bg-[#BEF264] rounded-xl shadow-xl shadow-[#A3E635]/30 transition-all focus-visible:ring-2 focus-visible:ring-[#A3E635] min-h-[50px]"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-4 text-base font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-600/25 transition-all focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[50px]"
                   >
                     <span>Request a Demo</span>
                     <ArrowRight className="w-5 h-5" />
@@ -237,104 +221,159 @@ export const LandingScreen: React.FC = () => {
 
                   <a
                     href="#find-gym"
-                    className="inline-flex items-center justify-center gap-2 px-8 py-4 text-base font-bold text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-500 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-[#A3E635] min-h-[50px] backdrop-blur-xs"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-4 text-base font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[50px] shadow-sm"
                   >
                     <span>Go to My Gym</span>
-                    <ExternalLink className="w-4 h-4 text-slate-400" />
+                    <ExternalLink className="w-4 h-4 text-slate-500" />
                   </a>
                 </div>
 
-                {/* Key Pillars */}
-                <div className="pt-6 grid grid-cols-3 gap-6 border-t border-slate-800/80 max-w-xl">
+                {/* Key Platform Metrics */}
+                <div className="pt-6 grid grid-cols-3 gap-6 border-t border-slate-200 max-w-lg">
                   <div>
-                    <div className="text-2xl sm:text-4xl font-black text-white">99.9%</div>
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                    <div className="text-2xl sm:text-3xl font-black text-slate-900">
+                      99.9%
+                    </div>
+                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-1">
                       System Uptime
                     </div>
                   </div>
                   <div>
-                    <div className="text-2xl sm:text-4xl font-black text-[#A3E635]">2.4s</div>
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                    <div className="text-2xl sm:text-3xl font-black text-blue-600">
+                      2.4s
+                    </div>
+                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-1">
                       QR Entry Speed
                     </div>
                   </div>
                   <div>
-                    <div className="text-2xl sm:text-4xl font-black text-white">100%</div>
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                    <div className="text-2xl sm:text-3xl font-black text-emerald-600">
+                      100%
+                    </div>
+                    <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-1">
                       Audit-Proof
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Right Column: Athletic Hero Graphic with Floating Cards & Vertical Highlights */}
-              <div className="lg:col-span-5 relative">
-                <div className="relative mx-auto max-w-lg lg:max-w-none">
-                  {/* Outer Glow Ring */}
-                  <div className="absolute -inset-2 bg-gradient-to-tr from-[#A3E635]/30 to-blue-500/20 rounded-3xl blur-2xl opacity-75" />
-
-                  {/* Main Hero Athletic Image */}
-                  <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 shadow-2xl">
-                    <img
-                      src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80"
-                      alt="Athletic Gym Performance"
-                      className="w-full h-[460px] object-cover object-center filter brightness-95 contrast-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#070A11] via-transparent to-black/30" />
-
-                    {/* Integrated Right-Side Highlight Pillars (Reflected from reference UI) */}
-                    <div className="absolute bottom-4 right-4 left-4 p-4 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800/90 grid grid-cols-2 gap-3 text-left">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center shrink-0">
-                          <Users className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <div className="text-xs font-bold text-white uppercase tracking-wider">
-                            Trainer Tools
-                          </div>
-                          <div className="text-[10px] text-slate-400">Rosters &amp; Metrics</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center shrink-0">
-                          <Bot className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <div className="text-xs font-bold text-white uppercase tracking-wider">
-                            AI Ethiopian
-                          </div>
-                          <div className="text-[10px] text-slate-400">Personalized Plans</div>
-                        </div>
-                      </div>
+              {/* Right Column: FitGate SaaS Platform Live Console Preview */}
+              <div className="lg:col-span-6">
+                <div className="relative rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+                  {/* Mock Browser Top Bar showing White-Label Subdomain */}
+                  <div className="bg-slate-950 border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
                     </div>
+                    <div className="flex-1 max-w-xs mx-auto bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-1 text-[11px] font-mono text-slate-300 flex items-center justify-center gap-1.5">
+                      <Lock className="w-3 h-3 text-emerald-400" />
+                      <span>yourgym.fitgate.tebebtech.com</span>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                      Isolated Tenant
+                    </span>
                   </div>
 
-                  {/* Floating Micro-Card 1: Dynamic QR Badge */}
-                  <div className="absolute -top-4 -left-4 sm:-left-6 bg-slate-900/95 border border-slate-700/80 rounded-xl p-3.5 shadow-2xl backdrop-blur-md flex items-center gap-3 max-w-[240px]">
-                    <div className="w-10 h-10 rounded-lg bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center shrink-0 border border-[#A3E635]/40">
-                      <QrCode className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-white uppercase tracking-wider">
-                        90s Dynamic QR
+                  {/* Mock Platform Workspace Content */}
+                  <div className="p-6 space-y-5 bg-gradient-to-br from-slate-900 via-[#0F172A] to-slate-900 text-white">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Gym Owner Control Tower
+                        </div>
+                        <div className="text-lg font-bold text-white">
+                          Monthly Operations Overview
+                        </div>
                       </div>
-                      <div className="text-[11px] text-slate-400 font-medium">
-                        Instant entrance scan
-                      </div>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        <TrendingUp className="w-3.5 h-3.5" />
+                        +18.4% Growth
+                      </span>
                     </div>
-                  </div>
 
-                  {/* Floating Micro-Card 2: Digital Telebirr & Chapa */}
-                  <div className="absolute -top-4 -right-4 sm:-right-6 bg-slate-900/95 border border-slate-700/80 rounded-xl p-3.5 shadow-2xl backdrop-blur-md flex items-center gap-3 max-w-[260px]">
-                    <div className="w-10 h-10 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/40">
-                      <CreditCard className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-white uppercase tracking-wider">
-                        Chapa &amp; Telebirr
+                    {/* KPI Mini Row */}
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3.5">
+                        <div className="text-[11px] text-slate-400">
+                          Active Members
+                        </div>
+                        <div className="text-xl font-black text-white mt-0.5">
+                          384
+                        </div>
+                        <div className="text-[10px] text-emerald-400 font-semibold mt-0.5">
+                          QR Passes Active
+                        </div>
                       </div>
-                      <div className="text-[11px] text-slate-400 font-medium">
-                        Zero manual reconciliation
+                      <div className="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3.5">
+                        <div className="text-[11px] text-slate-400">
+                          Monthly Revenue
+                        </div>
+                        <div className="text-xl font-black text-white mt-0.5">
+                          482k ETB
+                        </div>
+                        <div className="text-[10px] text-blue-400 font-semibold mt-0.5">
+                          Chapa + Cash + Bank
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3.5">
+                        <div className="text-[11px] text-slate-400">
+                          AI Plans Ready
+                        </div>
+                        <div className="text-xl font-black text-white mt-0.5">
+                          64
+                        </div>
+                        <div className="text-[10px] text-indigo-300 font-semibold mt-0.5">
+                          Trainer Approved
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Visual Chart + Live Activity Split */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-4 space-y-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-slate-300">
+                            6-Month Revenue Trend
+                          </span>
+                          <span className="text-blue-400 font-mono text-[11px]">
+                            ETB
+                          </span>
+                        </div>
+                        <div className="flex items-end gap-2 h-20 pt-2">
+                          {[38, 52, 47, 68, 79, 96].map((pct, idx) => (
+                            <div
+                              key={idx}
+                              className="flex-1 rounded-t-md bg-gradient-to-t from-blue-600 to-cyan-400"
+                              style={{ height: `${pct}%` }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl bg-slate-950/60 border border-slate-800 p-4 space-y-2.5">
+                        <div className="text-xs font-semibold text-slate-300">
+                          Live Gate &amp; Payment Feed
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] bg-slate-900/90 rounded-lg px-2.5 py-2 border border-slate-800">
+                          <span className="flex items-center gap-1.5 text-slate-200">
+                            <QrCode className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>Front Desk QR Check-In</span>
+                          </span>
+                          <span className="text-emerald-400 font-bold">
+                            Admitted
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] bg-slate-900/90 rounded-lg px-2.5 py-2 border border-slate-800">
+                          <span className="flex items-center gap-1.5 text-slate-200">
+                            <CreditCard className="w-3.5 h-3.5 text-blue-400" />
+                            <span>Telebirr via Chapa</span>
+                          </span>
+                          <span className="text-blue-300 font-bold">
+                            2,500 ETB
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -344,60 +383,60 @@ export const LandingScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* Full-Width 4-Item Feature Strip (Directly Inspired by Reference UI) */}
-        <div className="w-full bg-[#0B101C] border-b border-slate-800/80 py-6">
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-4 flex items-center gap-3.5 hover:border-[#A3E635]/40 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-[#A3E635]/15 text-[#A3E635] flex items-center justify-center shrink-0">
+        {/* Platform Architecture Highlight Strip */}
+        <div className="w-full bg-white border-b border-slate-200 py-6">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-sm font-bold text-white uppercase tracking-wider">
+                <div className="text-sm font-bold text-slate-900">
                   RFC 6761 Subdomains
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                   Dedicated web address
                 </div>
               </div>
             </div>
 
-            <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-4 flex items-center gap-3.5 hover:border-[#A3E635]/40 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-[#A3E635]/15 text-[#A3E635] flex items-center justify-center shrink-0">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-sm font-bold text-white uppercase tracking-wider">
+                <div className="text-sm font-bold text-slate-900">
                   Offline-First Gate
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                   Zero queue bottlenecks
                 </div>
               </div>
             </div>
 
-            <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-4 flex items-center gap-3.5 hover:border-[#A3E635]/40 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-[#A3E635]/15 text-[#A3E635] flex items-center justify-center shrink-0">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
                 <Bot className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-sm font-bold text-white uppercase tracking-wider">
+                <div className="text-sm font-bold text-slate-900">
                   AI Ethiopian Plans
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                   Custom nutrition &amp; lifts
                 </div>
               </div>
             </div>
 
-            <div className="bg-slate-900/60 border border-slate-800/90 rounded-xl p-4 flex items-center gap-3.5 hover:border-[#A3E635]/40 transition-colors">
-              <div className="w-10 h-10 rounded-lg bg-[#A3E635]/15 text-[#A3E635] flex items-center justify-center shrink-0">
+            <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                 <Building2 className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-sm font-bold text-white uppercase tracking-wider">
+                <div className="text-sm font-bold text-slate-900">
                   Multi-Branch Ready
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                   Seamless member roaming
                 </div>
               </div>
@@ -405,52 +444,65 @@ export const LandingScreen: React.FC = () => {
           </div>
         </div>
 
-        {/* Features Section: Spec §1 & §3 with Athletic Images - Full Width Flow */}
+        {/* Core Platform Capabilities Section */}
         <section
           id="features"
-          className="w-full py-20 sm:py-28 border-b border-slate-800/80 bg-[#070A11]"
+          className="w-full py-20 sm:py-24 border-b border-slate-200 bg-[#F8FAFC]"
         >
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#A3E635] block mb-2">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2">
                 Core Gym Management Suite
               </span>
-              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase">
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
                 Everything You Need to Run Your Gym
               </h2>
-              <p className="text-slate-400 text-base sm:text-lg mt-3">
+              <p className="text-slate-600 text-base sm:text-lg mt-3">
                 FitGate brings your entire facility onto a unified, secure cloud
                 platform designed specifically for Ethiopian fitness operations.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
               {/* Feature 1: Membership Management */}
-              <div className="group bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden hover:border-[#A3E635]/50 transition-all shadow-xl flex flex-col justify-between">
+              <div className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-lg transition-all flex flex-col justify-between">
                 <div>
-                  <div className="h-52 overflow-hidden relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=800&q=80"
-                      alt="Gym Membership Management"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-90"
-                    />
-                    <div className="absolute top-3 left-3 w-10 h-10 rounded-lg bg-black/70 backdrop-blur-xs flex items-center justify-center text-[#A3E635] border border-slate-700">
-                      <CalendarCheck className="w-5 h-5" />
+                  <div className="h-48 bg-gradient-to-br from-blue-50 via-indigo-50 to-white border-b border-slate-100 p-5 flex flex-col justify-between relative">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                        <CalendarCheck className="w-5 h-5" />
+                      </div>
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
+                        Auto-Renewal Alerts
+                      </span>
+                    </div>
+                    <div className="bg-white rounded-xl border border-slate-200 p-3 shadow-xs space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                        <span>Monthly Unlimited</span>
+                        <span className="text-blue-600">2,500 ETB</span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-slate-500">
+                        <span>Status: Active • 24 days left</span>
+                        <span className="text-emerald-600 font-semibold">
+                          Freeze Ready
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <div className="p-6">
-                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#A3E635] transition-colors">
+                    <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
                       Membership Management
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       Easily create customized membership plans, register new
                       members at the front desk or self-service, monitor
-                      expirations, and handle membership freeze requests smoothly.
+                      expirations, and handle membership freeze requests
+                      smoothly.
                     </p>
                   </div>
                 </div>
                 <div className="px-6 pb-6">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3E635] uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider">
                     <span>Manage Plans &amp; Expiries</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -458,31 +510,45 @@ export const LandingScreen: React.FC = () => {
               </div>
 
               {/* Feature 2: Contactless QR Check-In */}
-              <div className="group bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden hover:border-[#A3E635]/50 transition-all shadow-xl flex flex-col justify-between">
+              <div className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-lg transition-all flex flex-col justify-between">
                 <div>
-                  <div className="h-52 overflow-hidden relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80"
-                      alt="QR Check-in Turnstile"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-90"
-                    />
-                    <div className="absolute top-3 left-3 w-10 h-10 rounded-lg bg-black/70 backdrop-blur-xs flex items-center justify-center text-[#A3E635] border border-slate-700">
-                      <QrCode className="w-5 h-5" />
+                  <div className="h-48 bg-gradient-to-br from-emerald-50 via-teal-50 to-white border-b border-slate-100 p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                        <QrCode className="w-5 h-5" />
+                      </div>
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-900 text-white font-mono">
+                        90s TOKEN
+                      </span>
+                    </div>
+                    <div className="bg-slate-900 text-white rounded-xl p-3 flex items-center gap-3 shadow-xs">
+                      <div className="w-11 h-11 rounded-lg bg-white text-slate-900 flex items-center justify-center shrink-0">
+                        <QrCode className="w-7 h-7" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">
+                          Instant Entrance Pass Verified
+                        </div>
+                        <div className="text-[11px] text-emerald-400 font-medium">
+                          Anti-screenshot HMAC-SHA256
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <div className="p-6">
-                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#A3E635] transition-colors">
+                    <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
                       QR Check-in &amp; Attendance
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       Eliminate manual sign-in books with dynamic QR passes.
-                      Front-desk reception scans member codes in seconds, verifies
-                      active subscription status, and prevents unauthorized entry.
+                      Front-desk reception scans member codes in seconds,
+                      verifies active subscription status, and prevents
+                      unauthorized entry.
                     </p>
                   </div>
                 </div>
                 <div className="px-6 pb-6">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3E635] uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider">
                     <span>Offline-First Gate Engine</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -490,23 +556,45 @@ export const LandingScreen: React.FC = () => {
               </div>
 
               {/* Feature 3: Trainer Tools */}
-              <div className="group bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden hover:border-[#A3E635]/50 transition-all shadow-xl flex flex-col justify-between">
+              <div className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-lg transition-all flex flex-col justify-between">
                 <div>
-                  <div className="h-52 overflow-hidden relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80"
-                      alt="Personal Trainer and Body Metrics"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-90"
-                    />
-                    <div className="absolute top-3 left-3 w-10 h-10 rounded-lg bg-black/70 backdrop-blur-xs flex items-center justify-center text-[#A3E635] border border-slate-700">
-                      <Dumbbell className="w-5 h-5" />
+                  <div className="h-48 bg-gradient-to-br from-violet-50 via-purple-50 to-white border-b border-slate-100 p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <Dumbbell className="w-5 h-5" />
+                      </div>
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
+                        Client Biometrics
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="bg-white border border-slate-200 rounded-lg p-2 text-center">
+                        <div className="text-[10px] text-slate-500">Weight</div>
+                        <div className="text-sm font-black text-slate-900">
+                          74.5 kg
+                        </div>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-lg p-2 text-center">
+                        <div className="text-[10px] text-slate-500">Waist</div>
+                        <div className="text-sm font-black text-slate-900">
+                          79 cm
+                        </div>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-lg p-2 text-center">
+                        <div className="text-[10px] text-slate-500">
+                          Est. BF%
+                        </div>
+                        <div className="text-sm font-black text-indigo-600">
+                          14.2%
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <div className="p-6">
-                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#A3E635] transition-colors">
+                    <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
                       Trainer Tools &amp; Body Metrics
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       Empower trainers with client rosters and standardized body
                       measurement tracking (weight, height, waist, neck, hip) to
                       professionally record progress and calculate estimates.
@@ -514,7 +602,7 @@ export const LandingScreen: React.FC = () => {
                   </div>
                 </div>
                 <div className="px-6 pb-6">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3E635] uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider">
                     <span>Roster &amp; Metric Logs</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -522,63 +610,75 @@ export const LandingScreen: React.FC = () => {
               </div>
 
               {/* Feature 4: AI Personal Training Plans */}
-              <div className="group bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden hover:border-[#A3E635]/50 transition-all shadow-xl flex flex-col justify-between">
+              <div className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-lg transition-all flex flex-col justify-between">
                 <div>
-                  <div className="h-52 overflow-hidden relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=80"
-                      alt="AI Personal Training Workouts"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-90"
-                    />
-                    <div className="absolute top-3 left-3 w-10 h-10 rounded-lg bg-black/70 backdrop-blur-xs flex items-center justify-center text-[#A3E635] border border-slate-700">
-                      <Bot className="w-5 h-5" />
+                  <div className="h-48 bg-gradient-to-br from-sky-50 via-blue-50 to-white border-b border-slate-100 p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm">
+                        <Bot className="w-5 h-5" />
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-700">
+                        <Sparkles className="w-3 h-3" />
+                        Trainer-in-the-Loop
+                      </span>
+                    </div>
+                    <div className="bg-white rounded-xl border border-slate-200 p-3 space-y-1.5 shadow-xs">
+                      <div className="text-xs font-bold text-slate-900">
+                        Week 4: Hypertrophy + Ethiopian Fasting Nutrition
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">
+                          Injury Safe
+                        </span>
+                        <span>Equipment Matched • Approved</span>
+                      </div>
                     </div>
                   </div>
                   <div className="p-6">
-                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#A3E635] transition-colors">
+                    <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
                       AI Personal Training Plans
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">
-                      Generate customized workout plans based on individual member
-                      goals, equipment, and medical background, certified and
-                      approved by professional gym trainers before delivery.
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      Generate customized workout plans based on individual
+                      member goals, equipment, and medical background, certified
+                      and approved by professional gym trainers before delivery.
                     </p>
                   </div>
                 </div>
                 <div className="px-6 pb-6">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3E635] uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider">
                     <span>Trainer-Approved AI</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </div>
 
-              {/* Feature 5: Integrated Payments */}
-              <div className="group bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden hover:border-[#A3E635]/50 transition-all shadow-xl flex flex-col justify-between">
+              {/* Feature 5: Integrated Payments (Chapa, Telebirr & CBE Birr) */}
+              <div className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-lg transition-all flex flex-col justify-between">
                 <div>
-                  <div className="h-52 overflow-hidden relative">
+                  <div className="h-48 overflow-hidden relative bg-slate-900 border-b border-slate-100">
                     <img
-                      src="https://images.unsplash.com/photo-1556742049-0a67c5574f73?auto=format&fit=crop&w=800&q=80"
+                      src="/images/chapa-payments-preview.svg"
                       alt="Digital Payments Telebirr Chapa"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-90"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute top-3 left-3 w-10 h-10 rounded-lg bg-black/70 backdrop-blur-xs flex items-center justify-center text-[#A3E635] border border-slate-700">
+                    <div className="absolute top-3 left-3 w-10 h-10 rounded-xl bg-slate-950/80 backdrop-blur-xs flex items-center justify-center text-emerald-400 border border-slate-700">
                       <CreditCard className="w-5 h-5" />
                     </div>
                   </div>
                   <div className="p-6">
-                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#A3E635] transition-colors">
+                    <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
                       Online &amp; Manual Payments
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       Accept seamless digital payments via Chapa supporting
-                      Telebirr, CBE Birr, and cards, alongside verified manual cash
-                      recording with full audit logs and receipt tracking.
+                      Telebirr, CBE Birr, and cards, alongside verified manual
+                      cash and bank transfer recording with immutable receipts.
                     </p>
                   </div>
                 </div>
                 <div className="px-6 pb-6">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3E635] uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider">
                     <span>Cash, Chapa &amp; Banks</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -586,31 +686,50 @@ export const LandingScreen: React.FC = () => {
               </div>
 
               {/* Feature 6: Multi-Branch Management */}
-              <div className="group bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden hover:border-[#A3E635]/50 transition-all shadow-xl flex flex-col justify-between">
+              <div className="group bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-blue-300 hover:shadow-lg transition-all flex flex-col justify-between">
                 <div>
-                  <div className="h-52 overflow-hidden relative">
-                    <img
-                      src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=800&q=80"
-                      alt="Multi Branch Gym Facilities"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 filter brightness-90"
-                    />
-                    <div className="absolute top-3 left-3 w-10 h-10 rounded-lg bg-black/70 backdrop-blur-xs flex items-center justify-center text-[#A3E635] border border-slate-700">
-                      <Building2 className="w-5 h-5" />
+                  <div className="h-48 bg-gradient-to-br from-amber-50 via-orange-50 to-white border-b border-slate-100 p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between">
+                      <div className="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-sm">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                      <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                        Unified Tenant
+                      </span>
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800">
+                          Bole Atlas Flagship
+                        </span>
+                        <span className="text-emerald-600 font-semibold">
+                          Online
+                        </span>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800">
+                          Kazanchis Studio
+                        </span>
+                        <span className="text-blue-600 font-semibold">
+                          Roaming Enabled
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <div className="p-6">
-                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#A3E635] transition-colors">
+                    <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
                       Multi-Branch Gym Networks
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       Operate multiple gym facilities under one unified domain.
-                      Configure branch-scoped staff accounts and offer all-access
-                      plans allowing members to roam across locations seamlessly.
+                      Configure branch-scoped staff accounts and offer
+                      all-access plans allowing members to roam across
+                      locations.
                     </p>
                   </div>
                 </div>
                 <div className="px-6 pb-6">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3E635] uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider">
                     <span>Centralized Governance</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -620,153 +739,135 @@ export const LandingScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* Motivational Social Proof & Ethiopian Gym Stats - Full Width */}
-        <section className="w-full py-20 sm:py-28 border-b border-slate-800/80 bg-gradient-to-r from-[#080C14] via-[#0E1524] to-[#080C14]">
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-              <div className="lg:col-span-6 relative">
-                <div className="rounded-2xl overflow-hidden border border-slate-800 relative shadow-2xl">
-                  <img
-                    src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=80"
-                    alt="Discipline Focus Strong Consistent"
-                    className="w-full h-[400px] sm:h-[460px] object-cover object-center filter brightness-90"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-8 sm:p-10">
-                    <span className="text-xs font-bold text-[#A3E635] uppercase tracking-widest mb-1.5">
-                      Our Operating Manifesto
-                    </span>
-                    <div className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tight leading-tight">
-                      Discipline &bull; Focus &bull; Strong &bull; Consistent
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 space-y-6">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#A3E635] block">
+        {/* Platform Operational Scale & Partner Reviews */}
+        <section className="w-full py-20 sm:py-24 border-b border-slate-800 bg-slate-900 text-white">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-6 space-y-4">
+                <span className="text-xs font-bold uppercase tracking-widest text-blue-400 block">
                   Built for Serious Facility Operators
                 </span>
-                <h2 className="text-3xl sm:text-5xl font-black text-white uppercase leading-tight">
+                <h2 className="text-3xl sm:text-4xl font-black uppercase leading-tight">
                   Trusted by Forward-Thinking Ethiopian Gym Owners
                 </h2>
-                <p className="text-slate-400 text-base sm:text-lg leading-relaxed">
+                <p className="text-slate-300 text-base leading-relaxed">
                   FitGate automates recurring membership sweeps, eliminates gate
                   fraud with dynamic 90-second QR codes, and delivers automated
-                  Telegram broadcast sweeps to ensure zero revenue leakage.
+                  Telegram broadcast notices so your team focuses on members.
                 </p>
+              </div>
 
-                <div className="grid grid-cols-2 gap-6 pt-6 border-t border-slate-800">
-                  <div className="space-y-1">
-                    <div className="text-3xl sm:text-4xl font-black text-white">150K+</div>
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                      Check-ins Logged
-                    </div>
+              <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-4">
+                <div className="rounded-2xl bg-slate-800/70 border border-slate-700 p-5">
+                  <div className="text-3xl font-black text-white">150K+</div>
+                  <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                    Check-ins Logged
                   </div>
-                  <div className="space-y-1">
-                    <div className="text-3xl sm:text-4xl font-black text-[#A3E635]">12+</div>
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                      Supported Ethiopian Banks
-                    </div>
+                </div>
+                <div className="rounded-2xl bg-slate-800/70 border border-slate-700 p-5">
+                  <div className="text-3xl font-black text-blue-400">12+</div>
+                  <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                    Supported Ethiopian Banks
                   </div>
-                  <div className="space-y-1">
-                    <div className="text-3xl sm:text-4xl font-black text-[#A3E635]">99.98%</div>
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                      Platform Uptime
-                    </div>
+                </div>
+                <div className="rounded-2xl bg-slate-800/70 border border-slate-700 p-5">
+                  <div className="text-3xl font-black text-emerald-400">
+                    99.98%
                   </div>
-                  <div className="space-y-1">
-                    <div className="text-3xl sm:text-4xl font-black text-white">24/7</div>
-                    <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                      Automated Telegram Alerts
-                    </div>
+                  <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                    Platform Uptime
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-slate-800/70 border border-slate-700 p-5">
+                  <div className="text-3xl font-black text-white">24/7</div>
+                  <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
+                    Automated Telegram Alerts
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* Member Testimonials & Real Owner Reviews (Peak Fitness Aesthetic) - Full Width */}
-        <section className="w-full py-20 sm:py-28 border-b border-slate-800/80 bg-[#070A11]">
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#A3E635] block mb-2">
-                Operational Track Record
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase">
-                What Our Gym Partners Say
-              </h2>
-              <p className="text-slate-400 text-base sm:text-lg mt-3">
-                See how fitness clubs across Addis Ababa transformed entrance gate speed and automated billing.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {/* Review 1 */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 flex flex-col justify-between hover:border-[#A3E635]/40 transition-all shadow-xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-7 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-1 text-[#A3E635] mb-4">
+                  <div className="flex items-center gap-1 text-amber-400 mb-4">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-[#A3E635]" />
+                      <Star key={i} className="w-4 h-4 fill-amber-400" />
                     ))}
                   </div>
-                  <p className="text-sm text-slate-300 leading-relaxed mb-6 italic">
-                    &quot;FitGate completely transformed our front desk. The dynamic QR scanner cleared morning entrance bottlenecks and eliminated non-member access right from day one.&quot;
+                  <p className="text-sm text-slate-200 leading-relaxed mb-6 italic">
+                    &quot;FitGate completely transformed our front desk. The
+                    dynamic QR scanner cleared morning entrance bottlenecks and
+                    eliminated non-member access right from day one.&quot;
                   </p>
                 </div>
-                <div className="flex items-center gap-3 pt-4 border-t border-slate-800">
-                  <div className="w-10 h-10 rounded-full bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center font-bold text-sm">
+                <div className="flex items-center gap-3 pt-4 border-t border-slate-700">
+                  <div className="w-10 h-10 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-sm">
                     DM
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-white">Dawit Mengistu</div>
-                    <div className="text-xs text-slate-400">Owner, Bole Medhanialem Fitness</div>
+                    <div className="text-sm font-bold text-white">
+                      Dawit Mengistu
+                    </div>
+                    <div className="text-xs text-slate-400">
+                      Owner, Bole Medhanialem Fitness
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Review 2 */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 flex flex-col justify-between hover:border-[#A3E635]/40 transition-all shadow-xl">
+              <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-7 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-1 text-[#A3E635] mb-4">
+                  <div className="flex items-center gap-1 text-amber-400 mb-4">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-[#A3E635]" />
+                      <Star key={i} className="w-4 h-4 fill-amber-400" />
                     ))}
                   </div>
-                  <p className="text-sm text-slate-300 leading-relaxed mb-6 italic">
-                    &quot;Telebirr, CBE Birr, and Chapa integration saved us countless hours of manual bank reconciliation. Cash receipts and digital settlements stay 100% auditable.&quot;
+                  <p className="text-sm text-slate-200 leading-relaxed mb-6 italic">
+                    &quot;Telebirr, CBE Birr, and Chapa integration saved us
+                    countless hours of manual bank reconciliation. Cash receipts
+                    and digital settlements stay 100% auditable.&quot;
                   </p>
                 </div>
-                <div className="flex items-center gap-3 pt-4 border-t border-slate-800">
-                  <div className="w-10 h-10 rounded-full bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center font-bold text-sm">
+                <div className="flex items-center gap-3 pt-4 border-t border-slate-700">
+                  <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-sm">
                     ST
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-white">Selamawit Tadesse</div>
-                    <div className="text-xs text-slate-400">Operations Manager, Kazanchis Hub</div>
+                    <div className="text-sm font-bold text-white">
+                      Selamawit Tadesse
+                    </div>
+                    <div className="text-xs text-slate-400">
+                      Operations Manager, Kazanchis Hub
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Review 3 */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 flex flex-col justify-between hover:border-[#A3E635]/40 transition-all shadow-xl">
+              <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-7 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-1 text-[#A3E635] mb-4">
+                  <div className="flex items-center gap-1 text-amber-400 mb-4">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-[#A3E635]" />
+                      <Star key={i} className="w-4 h-4 fill-amber-400" />
                     ))}
                   </div>
-                  <p className="text-sm text-slate-300 leading-relaxed mb-6 italic">
-                    &quot;Our coaches actively log measurements and generate customized workout routines using the AI plan builder. Client engagement and retention rose noticeably.&quot;
+                  <p className="text-sm text-slate-200 leading-relaxed mb-6 italic">
+                    &quot;Our coaches actively log measurements and generate
+                    customized workout routines using the AI plan builder.
+                    Client engagement and retention rose noticeably.&quot;
                   </p>
                 </div>
-                <div className="flex items-center gap-3 pt-4 border-t border-slate-800">
-                  <div className="w-10 h-10 rounded-full bg-[#A3E635]/20 text-[#A3E635] flex items-center justify-center font-bold text-sm">
+                <div className="flex items-center gap-3 pt-4 border-t border-slate-700">
+                  <div className="w-10 h-10 rounded-full bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-sm">
                     MB
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-white">Michael Bekele</div>
-                    <div className="text-xs text-slate-400">Head Trainer, Atlas Performance</div>
+                    <div className="text-sm font-bold text-white">
+                      Michael Bekele
+                    </div>
+                    <div className="text-xs text-slate-400">
+                      Head Trainer, Atlas Performance
+                    </div>
                   </div>
                 </div>
               </div>
@@ -774,45 +875,43 @@ export const LandingScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* How It Works Section - Full Width */}
+        {/* How It Works Section */}
         <section
           id="how-it-works"
-          className="w-full py-20 sm:py-28 border-b border-slate-800/80 bg-gradient-to-b from-[#070A11] via-[#0B101C] to-[#070A11]"
+          className="w-full py-20 sm:py-24 border-b border-slate-200 bg-white"
         >
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#A3E635] block mb-2">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2">
                 Rapid Onboarding
               </span>
-              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase">
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
                 How It Works
               </h2>
-              <p className="text-slate-400 text-base sm:text-lg mt-3">
+              <p className="text-slate-600 text-base sm:text-lg mt-3">
                 Getting started with FitGate is simple, guided, and requires
                 zero hardware installation or software maintenance.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {/* Step 1 */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 relative flex flex-col justify-between hover:border-[#A3E635]/40 transition-all shadow-xl">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 flex flex-col justify-between">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#A3E635]/15 text-[#A3E635] font-black flex items-center justify-center mb-6 text-xl border border-[#A3E635]/30">
+                  <div className="w-12 h-12 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center mb-6 text-xl shadow-md shadow-blue-600/20">
                     1
                   </div>
-                  <h3 className="text-2xl font-bold text-white mb-3">
+                  <h3 className="text-xl font-bold text-slate-900 mb-3">
                     Request a Demo
                   </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">
-                    Submit your gym name, location, and contact information. Our
-                    team will walk you through the platform and help you select
-                    the right tier for your gym.
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Submit your gym name, preferred plan, and contact details.
+                    Our onboarding team walks you through the platform live.
                   </p>
                 </div>
-                <div className="pt-6 mt-6 border-t border-slate-800/80">
+                <div className="pt-5 mt-6 border-t border-slate-200">
                   <Link
                     to="/request-demo"
-                    className="text-xs font-bold uppercase tracking-wider text-[#A3E635] hover:text-[#BEF264] flex items-center gap-1.5"
+                    className="text-xs font-bold uppercase tracking-wider text-blue-600 hover:text-blue-700 inline-flex items-center gap-1.5"
                   >
                     <span>Start Demo Intake</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -820,49 +919,46 @@ export const LandingScreen: React.FC = () => {
                 </div>
               </div>
 
-              {/* Step 2 */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 relative flex flex-col justify-between hover:border-[#A3E635]/40 transition-all shadow-xl">
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 flex flex-col justify-between">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#A3E635]/15 text-[#A3E635] font-black flex items-center justify-center mb-6 text-xl border border-[#A3E635]/30">
+                  <div className="w-12 h-12 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center mb-6 text-xl shadow-md shadow-blue-600/20">
                     2
                   </div>
-                  <h3 className="text-2xl font-bold text-white mb-3">
+                  <h3 className="text-xl font-bold text-slate-900 mb-3">
                     Setup After Payment
                   </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">
-                    Upon bank transfer payment confirmation, Super Admin
-                    provisions your isolated tenant database, sets up your
-                    branding and branches, and issues your owner access
-                    credentials.
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Upon bank transfer confirmation, FitGate provisions your
+                    isolated tenant workspace, configures branding, and emails
+                    your owner setup link.
                   </p>
                 </div>
-                <div className="pt-6 mt-6 border-t border-slate-800/80">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <div className="pt-5 mt-6 border-t border-slate-200">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     Auto-Provisioned in &lt;15 Mins
                   </span>
                 </div>
               </div>
 
-              {/* Step 3 */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 relative flex flex-col justify-between hover:border-[#A3E635]/40 transition-all shadow-xl">
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 flex flex-col justify-between">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-[#A3E635]/15 text-[#A3E635] font-black flex items-center justify-center mb-6 text-xl border border-[#A3E635]/30">
+                  <div className="w-12 h-12 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center mb-6 text-xl shadow-md shadow-blue-600/20">
                     3
                   </div>
-                  <h3 className="text-2xl font-bold text-white mb-3">
+                  <h3 className="text-xl font-bold text-slate-900 mb-3">
                     Your Gym Gets Its Own Address
                   </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     Your gym launches at its dedicated web address (e.g.,{" "}
-                    <code className="text-xs bg-slate-950 px-2 py-0.5 rounded text-[#A3E635] font-mono border border-slate-800">
+                    <code className="text-xs bg-white px-2 py-0.5 rounded text-blue-700 font-mono border border-slate-200">
                       yourgym.fitgate.tebebtech.com
                     </code>
-                    ). Members and staff sign in right away from any phone,
-                    tablet, or PC.
+                    ). Members and staff sign in right away from any phone or
+                    PC.
                   </p>
                 </div>
-                <div className="pt-6 mt-6 border-t border-slate-800/80">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#A3E635]">
+                <div className="pt-5 mt-6 border-t border-slate-200">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
                     Custom White-Label Portal
                   </span>
                 </div>
@@ -871,22 +967,23 @@ export const LandingScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* Pricing Section - Full Width */}
+        {/* Pricing Section */}
         <section
           id="pricing"
-          className="w-full py-20 sm:py-28 border-b border-slate-800/80 bg-[#070A11]"
+          className="w-full py-20 sm:py-24 border-b border-slate-200 bg-[#F8FAFC]"
         >
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#A3E635] block mb-2">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block mb-2">
                 Transparent Subscriptions
               </span>
-              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white uppercase">
+              <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900">
                 Simple, Predictable Yearly Pricing
               </h2>
-              <p className="text-slate-400 text-base sm:text-lg mt-3">
+              <p className="text-slate-600 text-base sm:text-lg mt-3">
                 All plans are billed yearly in Ethiopian Birr. Includes cloud
-                hosting, SSL security, regular automated backups, and support.
+                hosting, SSL security, automated backups, and onboarding
+                support.
               </p>
             </div>
 
@@ -897,29 +994,30 @@ export const LandingScreen: React.FC = () => {
                   return (
                     <div
                       key={tier.id}
-                      className={`rounded-2xl p-8 sm:p-10 flex flex-col justify-between transition-all ${isPopular
-                        ? "bg-slate-900 border-2 border-[#A3E635] shadow-2xl shadow-[#A3E635]/15 relative"
-                        : "bg-slate-900/80 border border-slate-800"
-                        }`}
+                      className={`rounded-2xl p-8 sm:p-10 flex flex-col justify-between transition-all ${
+                        isPopular
+                          ? "bg-white border-2 border-blue-600 shadow-2xl shadow-blue-600/10 relative"
+                          : "bg-white border border-slate-200 shadow-sm"
+                      }`}
                     >
                       <div>
                         {tier.badge && (
-                          <span className="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#A3E635] text-slate-950 mb-4 shadow-sm">
+                          <span className="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-600 text-white mb-4 shadow-sm">
                             {tier.badge}
                           </span>
                         )}
-                        <h3 className="text-3xl font-black text-white uppercase mb-1">
+                        <h3 className="text-3xl font-black text-slate-900 uppercase mb-1">
                           {tier.name}
                         </h3>
-                        <p className="text-sm text-slate-400 mb-6">
+                        <p className="text-sm text-slate-600 mb-6">
                           {tier.tagline}
                         </p>
 
-                        <div className="mb-6 pb-6 border-b border-slate-800">
-                          <span className="text-4xl sm:text-5xl font-black text-white">
+                        <div className="mb-6 pb-6 border-b border-slate-200">
+                          <span className="text-4xl sm:text-5xl font-black text-slate-900">
                             {tier.pricePerYearETB.toLocaleString()}
                           </span>
-                          <span className="text-[#A3E635] font-bold text-sm ml-2 uppercase">
+                          <span className="text-blue-600 font-bold text-sm ml-2 uppercase">
                             ETB / year
                           </span>
                           <div className="text-xs text-slate-500 mt-1">
@@ -928,7 +1026,7 @@ export const LandingScreen: React.FC = () => {
                         </div>
 
                         <div className="space-y-3 mb-8">
-                          <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                          <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                             What&apos;s Included
                           </div>
                           {tier.features.map((feature, idx) => (
@@ -937,15 +1035,15 @@ export const LandingScreen: React.FC = () => {
                               className="flex items-start gap-2.5 text-sm"
                             >
                               {feature.included ? (
-                                <Check className="w-4 h-4 text-[#A3E635] shrink-0 mt-0.5" />
+                                <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                               ) : (
-                                <X className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
+                                <X className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />
                               )}
                               <span
                                 className={
                                   feature.included
-                                    ? "text-slate-200"
-                                    : "text-slate-500 line-through"
+                                    ? "text-slate-700"
+                                    : "text-slate-400 line-through"
                                 }
                               >
                                 {feature.name}
@@ -958,10 +1056,12 @@ export const LandingScreen: React.FC = () => {
                       <div>
                         <Link
                           to="/request-demo"
-                          className={`w-full inline-flex items-center justify-center gap-2 px-6 py-4 text-sm font-extrabold uppercase tracking-wider rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-[#A3E635] min-h-[48px] ${isPopular
-                            ? "bg-[#A3E635] text-slate-950 hover:bg-[#BEF264] shadow-lg shadow-[#A3E635]/25"
-                            : "bg-slate-800 text-white hover:bg-slate-700 border border-slate-700"
-                            }`}
+                          state={{ desiredTier: tier.id }}
+                          className={`w-full inline-flex items-center justify-center gap-2 px-6 py-4 text-sm font-bold uppercase tracking-wider rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[48px] ${
+                            isPopular
+                              ? "bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/20"
+                              : "bg-slate-900 text-white hover:bg-slate-800"
+                          }`}
                         >
                           <span>Request a Demo</span>
                           <ArrowRight className="w-4 h-4" />
@@ -975,25 +1075,23 @@ export const LandingScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* "Go to My Gym" Box Section - Full Width */}
+        {/* "Go to My Gym" Box Section */}
         <section
           id="find-gym"
-          className="w-full py-20 sm:py-28 bg-[#070A11] border-b border-slate-800/80"
+          className="w-full py-20 sm:py-24 bg-white border-b border-slate-200"
         >
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="max-w-xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-8 sm:p-10 shadow-2xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#A3E635]/5 rounded-bl-full pointer-events-none" />
-
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+            <div className="max-w-xl mx-auto bg-[#F8FAFC] border border-slate-200 rounded-2xl p-8 sm:p-10 shadow-sm relative overflow-hidden">
               <div className="text-center mb-8">
-                <div className="w-14 h-14 rounded-2xl bg-[#A3E635]/15 text-[#A3E635] mx-auto flex items-center justify-center mb-4 border border-[#A3E635]/30">
+                <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 mx-auto flex items-center justify-center mb-4 border border-blue-200">
                   <Building2 className="w-7 h-7" />
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-black text-white uppercase mb-2">
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
                   Go to My Gym
                 </h2>
-                <p className="text-sm text-slate-400">
-                  Already using FitGate? Type your gym&apos;s subdomain name to
-                  jump straight to your member or staff portal.
+                <p className="text-sm text-slate-600">
+                  Already a member or staff at a gym using FitGate? Enter your
+                  gym&apos;s subdomain name to jump straight to its portal.
                 </p>
               </div>
 
@@ -1001,12 +1099,12 @@ export const LandingScreen: React.FC = () => {
                 <div>
                   <label
                     htmlFor="gym-subdomain-input"
-                    className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2"
                   >
                     Gym Subdomain
                   </label>
-                  <div className="flex rounded-xl shadow-sm border border-slate-700 bg-slate-950 focus-within:ring-2 focus-within:ring-[#A3E635] overflow-hidden">
-                    <span className="inline-flex items-center px-3.5 text-slate-400 text-xs font-mono select-none bg-slate-900/60 border-r border-slate-800">
+                  <div className="flex rounded-xl shadow-xs border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-blue-600 overflow-hidden">
+                    <span className="inline-flex items-center px-3.5 text-slate-500 text-xs font-mono select-none bg-slate-50 border-r border-slate-200">
                       https://
                     </span>
                     <input
@@ -1023,10 +1121,10 @@ export const LandingScreen: React.FC = () => {
                       aria-describedby={
                         gymError ? "gym-subdomain-error" : undefined
                       }
-                      className="block w-full min-w-0 flex-1 border-0 bg-transparent py-3 px-3.5 text-white placeholder-slate-500 text-sm focus:ring-0 focus:outline-none min-h-[44px]"
+                      className="block w-full min-w-0 flex-1 border-0 bg-transparent py-3 px-3.5 text-slate-900 placeholder-slate-400 text-sm focus:ring-0 focus:outline-none min-h-[44px]"
                       aria-label="Gym Subdomain"
                     />
-                    <span className="inline-flex items-center px-3.5 text-slate-400 text-xs font-mono select-none bg-slate-900/60 border-l border-slate-800">
+                    <span className="inline-flex items-center px-3.5 text-slate-500 text-xs font-mono select-none bg-slate-50 border-l border-slate-200">
                       {domainPreview}
                     </span>
                   </div>
@@ -1036,16 +1134,16 @@ export const LandingScreen: React.FC = () => {
                   <div
                     id="gym-subdomain-error"
                     role="alert"
-                    className="p-3.5 text-sm rounded-xl bg-red-950/40 border border-red-500/30 text-red-300 flex items-center gap-2"
+                    className="p-3.5 text-sm rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-2"
                   >
-                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
                     <span>{gymError}</span>
                   </div>
                 )}
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-extrabold uppercase tracking-wider text-slate-950 bg-[#A3E635] hover:bg-[#BEF264] active:bg-[#A3E635] rounded-xl shadow-lg shadow-[#A3E635]/20 transition-all focus-visible:ring-2 focus-visible:ring-[#A3E635] min-h-[46px]"
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-xl shadow-md shadow-blue-600/20 transition-all focus-visible:ring-2 focus-visible:ring-blue-600 min-h-[46px]"
                 >
                   <span>Go to Gym</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1055,21 +1153,22 @@ export const LandingScreen: React.FC = () => {
           </div>
         </section>
 
-        {/* High-Impact Pre-Footer Banner - Full Width */}
-        <section className="w-full bg-[#A3E635] py-14 sm:py-18 text-slate-950">
-          <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12">
+        {/* Pre-Footer SaaS Banner */}
+        <section className="w-full bg-gradient-to-r from-blue-600 to-indigo-700 py-14 text-white">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
               <div>
-                <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-tight">
+                <h3 className="text-2xl sm:text-3xl font-black tracking-tight">
                   Ready to Elevate Your Fitness Center?
                 </h3>
-                <p className="text-slate-900 font-semibold text-sm sm:text-base mt-1">
-                  Join leading Ethiopian gyms streamlining member check-in and automated billing today.
+                <p className="text-blue-100 font-medium text-sm sm:text-base mt-1">
+                  Join leading Ethiopian gyms streamlining member check-in and
+                  automated billing today.
                 </p>
               </div>
               <Link
                 to="/request-demo"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-black uppercase tracking-wider bg-slate-950 text-white hover:bg-slate-900 shadow-xl transition-all min-h-[50px]"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl text-base font-bold bg-white text-blue-700 hover:bg-blue-50 shadow-xl transition-all min-h-[50px]"
               >
                 <span>Request a Demo</span>
                 <ArrowRight className="w-5 h-5" />
@@ -1079,17 +1178,17 @@ export const LandingScreen: React.FC = () => {
         </section>
       </main>
 
-      {/* Modern High-End Footer - Full Width */}
-      <footer className="w-full bg-[#05070D] border-t border-slate-800/80 py-14">
-        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-800/80">
+      {/* Clean SaaS Platform Footer */}
+      <footer className="w-full bg-slate-950 text-slate-300 border-t border-slate-800 py-14">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-800">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#A3E635] flex items-center justify-center text-slate-950 font-black">
-                <Dumbbell className="w-5 h-5 stroke-[2.5]" />
+              <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black">
+                <Dumbbell className="w-5 h-5 stroke-[2.25]" />
               </div>
               <div>
                 <span className="text-xl font-black tracking-tight text-white block">
-                  FIT<span className="text-[#A3E635]">GATE</span>
+                  Fit<span className="text-blue-400">Gate</span>
                 </span>
                 <span className="text-xs text-slate-400">
                   All-in-One Gym Operating System
@@ -1098,22 +1197,33 @@ export const LandingScreen: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-semibold text-slate-400">
-              <a href="#features" className="hover:text-[#A3E635] transition-colors py-1">
+              <a
+                href="#features"
+                className="hover:text-white transition-colors py-1"
+              >
                 Features
               </a>
-              <a href="#how-it-works" className="hover:text-[#A3E635] transition-colors py-1">
+              <a
+                href="#how-it-works"
+                className="hover:text-white transition-colors py-1"
+              >
                 How It Works
               </a>
-              <a href="#pricing" className="hover:text-[#A3E635] transition-colors py-1">
+              <a
+                href="#pricing"
+                className="hover:text-white transition-colors py-1"
+              >
                 Pricing
               </a>
-              <Link to="/request-demo" className="hover:text-[#A3E635] transition-colors py-1">
+              <Link
+                to="/request-demo"
+                className="hover:text-white transition-colors py-1"
+              >
                 Request a Demo
               </Link>
-              {/* Discreet Platform Sign In link for Super Admin */}
               <Link
                 to="/login"
-                className="text-slate-500 hover:text-white underline text-xs py-1 focus-visible:ring-2 focus-visible:ring-[#A3E635] rounded"
+                className="text-slate-500 hover:text-white underline text-xs py-1 focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
                 aria-label="Platform sign in"
               >
                 Platform sign in
@@ -1123,7 +1233,8 @@ export const LandingScreen: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <div>
-              &copy; 2026 FitGate Platform. All rights reserved. Designed for Ethiopian Gyms.
+              &copy; 2026 FitGate Platform. All rights reserved. Designed for
+              Ethiopian Gyms.
             </div>
             <div className="flex items-center gap-6">
               <span>Security: RFC 6761 &bull; AutoSSL</span>
