@@ -43,12 +43,15 @@ from apps.tenants.serializers import (
     GymTenantSummarySerializer,
     ProposeSubdomainResponseSerializer,
     PublicDemoRequestSerializer,
+    UploadGymLandingImageResponseSerializer,
+    UploadGymLandingImageSerializer,
     UploadGymLogoResponseSerializer,
     UploadGymLogoSerializer,
     UploadMemberPhotoResponseSerializer,
     UploadMemberPhotoSerializer,
 )
 from apps.tenants.services import (
+    apply_landing_image_slot,
     confirm_gym_tls,
     create_gym,
     dismiss_first_run_checklist,
@@ -57,7 +60,9 @@ from apps.tenants.services import (
     update_gym_settings,
 )
 from apps.tenants.storage import (
+    ALLOWED_LANDING_IMAGE_SLOTS,
     get_authenticated_photo_stream,
+    save_gym_landing_image,
     save_gym_logo,
     save_member_photo,
 )
@@ -896,6 +901,111 @@ class UploadGymLogoView(APIView):
         return Response({"url": url}, status=status.HTTP_200_OK)
 
 
+class UploadGymLandingImageView(APIView):
+    """
+    Upload and process a public gym landing page photo (hero banner, program card, or about image).
+    Only Owner of the gym on the active tenant can upload.
+    """
+
+    required_flag = None  # Tier-exempt (available on Starter)
+
+    parser_classes = [MultiPartParser, FormParser]
+    permission_classes = [IsAuthenticated, RequirePasswordChanged, IsGymOwner]
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        gym_id = kwargs.get("gym_id")
+        tenant = getattr(request, "tenant", None)
+        if not tenant or str(gym_id) != str(tenant.id):
+            raise Http404("Gym tenant not found.")
+
+    @extend_schema(
+        summary="Upload gym landing page image",
+        description="Uploads and optimizes a public landing page photo for a specific slot. Only accessible by gym Owner.",
+        request=UploadGymLandingImageSerializer,
+        responses={
+            200: UploadGymLandingImageResponseSerializer,
+            400: OpenApiResponse(description="Validation error or missing file"),
+            403: OpenApiResponse(description="Forbidden - only Owner permitted"),
+            404: OpenApiResponse(description="Tenant mismatch"),
+        },
+    )
+    def post(self, request, gym_id, *args, **kwargs):
+        is_owner = getattr(request.user, "role", None) == User.ROLE_OWNER and str(
+            getattr(request.user, "gym_id", None)
+        ) == str(gym_id)
+        if not is_owner:
+            raise PermissionDenied(
+                "Only the gym owner can upload gym landing page photos."
+            )
+
+        slot = (
+            (request.data.get("slot") or request.query_params.get("slot") or "")
+            .strip()
+            .lower()
+        )
+        if slot not in ALLOWED_LANDING_IMAGE_SLOTS:
+            return Response(
+                {
+                    "detail": (
+                        "Invalid landing image slot. Choose one of: "
+                        + ", ".join(sorted(ALLOWED_LANDING_IMAGE_SLOTS))
+                    )
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        uploaded_file = (
+            request.FILES.get("image")
+            or request.FILES.get("file")
+            or request.FILES.get("logo")
+        )
+        if not uploaded_file:
+            return Response(
+                {"detail": "No image file provided."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            url = save_gym_landing_image(gym_id, slot, uploaded_file)
+        except ValidationError as exc:
+            msg = (
+                exc.messages[0]
+                if hasattr(exc, "messages") and len(exc.messages) == 1
+                else (exc.messages if hasattr(exc, "messages") else str(exc))
+            )
+            return Response({"detail": msg}, status=status.HTTP_400_BAD_REQUEST)
+
+        config = getattr(request.tenant, "config", None)
+        if config is None:
+            config, _ = GymConfig.objects.get_or_create(gym=request.tenant)
+
+        with transaction.atomic():
+            config.landing_customization = apply_landing_image_slot(
+                getattr(config, "landing_customization", None),
+                slot,
+                url,
+            )
+            config.save(update_fields=["landing_customization"])
+            record_audit_log(
+                action_type="gym_landing_image_uploaded",
+                affected_record_type="GymConfig",
+                affected_record_id=str(config.pk),
+                actor=request.user,
+                gym=request.tenant,
+                metadata={"slot": slot, "url": url},
+            )
+
+        return Response(
+            {
+                "slot": slot,
+                "url": url,
+                "landing_customization": config.landing_customization,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
 class GymSettingsView(APIView):
     """
     View and update gym configuration and branding settings.
@@ -1263,6 +1373,11 @@ class GymPublicEntryView(APIView):
                         getattr(config, "brand_color", None) if config else None
                     ),
                     "logo": getattr(config, "logo", None) if config else None,
+                    "landing_customization": (
+                        getattr(config, "landing_customization", None) or {}
+                        if config
+                        else {}
+                    ),
                     "phone": gym.public_contact_phone or gym.contact_phone,
                     "public_contact_phone": gym.public_contact_phone
                     or gym.contact_phone,
@@ -1312,6 +1427,9 @@ class GymPublicEntryView(APIView):
             "capabilities": caps,
             "brand_color": getattr(config, "brand_color", None) if config else None,
             "logo": getattr(config, "logo", None) if config else None,
+            "landing_customization": (
+                getattr(config, "landing_customization", None) or {} if config else {}
+            ),
             "phone": gym.public_contact_phone or gym.contact_phone,
             "public_contact_phone": gym.public_contact_phone or gym.contact_phone,
             "location": gym.location,

@@ -73,6 +73,7 @@ class GymConfigSerializer(serializers.ModelSerializer):
     """Feature gating and configuration settings of a gym."""
 
     tier = serializers.CharField(source="gym.tier", read_only=True)
+    landing_customization = serializers.DictField(required=False, read_only=True)
 
     class Meta:
         model = GymConfig
@@ -92,6 +93,7 @@ class GymConfigSerializer(serializers.ModelSerializer):
             "member_reminder_days",
             "brand_color",
             "logo",
+            "landing_customization",
             "show_unavailable_equipment",
             "is_equipment_list_complete",
             "telegram_channel",
@@ -359,6 +361,30 @@ class UploadGymLogoResponseSerializer(serializers.Serializer):
     url = serializers.CharField()
 
 
+class UploadGymLandingImageSerializer(serializers.Serializer):
+    """Upload serializer for gym public landing page images."""
+
+    SLOT_CHOICES = [
+        ("hero", "Hero cover banner"),
+        ("program_strength", "Program: Strength & Hypertrophy"),
+        ("program_cardio", "Program: Cardio & Fat Loss"),
+        ("program_coaching", "Program: Trainer Coaching & Metrics"),
+        ("program_ai_plans", "Program: AI Workout Plans"),
+        ("about", "About / Facility manifesto"),
+    ]
+
+    slot = serializers.ChoiceField(choices=SLOT_CHOICES, required=True)
+    image = serializers.FileField(required=True)
+
+
+class UploadGymLandingImageResponseSerializer(serializers.Serializer):
+    """Response returned upon gym landing page image upload."""
+
+    slot = serializers.CharField()
+    url = serializers.CharField()
+    landing_customization = serializers.DictField()
+
+
 class GymSettingsUpdateSerializer(serializers.Serializer):
     """
     Serializer for Owner-editable gym settings with strict allow-list enforcement.
@@ -373,6 +399,7 @@ class GymSettingsUpdateSerializer(serializers.Serializer):
         "telegram_channel",
         "member_reminder_days",
         "freeze_days_allowed",
+        "landing_customization",
     }
     ENTITLEMENT_FIELDS = {
         "tier",
@@ -402,6 +429,23 @@ class GymSettingsUpdateSerializer(serializers.Serializer):
         required=False,
     )
     freeze_days_allowed = serializers.IntegerField(min_value=0, required=False)
+    landing_customization = serializers.DictField(required=False)
+
+    def validate_landing_customization(self, value):
+        from django.core.exceptions import ValidationError as DjangoValidationError
+
+        from apps.tenants.services import normalize_landing_customization
+
+        try:
+            normalize_landing_customization(value)
+        except DjangoValidationError as exc:
+            detail = (
+                exc.message_dict
+                if hasattr(exc, "message_dict")
+                else (exc.messages if hasattr(exc, "messages") else str(exc))
+            )
+            raise serializers.ValidationError(detail)
+        return value
 
     def validate_member_reminder_days(self, value):
         from django.core.exceptions import ValidationError as DjangoValidationError
@@ -489,6 +533,7 @@ class GymPublicEntryResponseSerializer(serializers.Serializer):
     subdomain = serializers.CharField(required=False)
     brand_color = serializers.CharField(allow_null=True, required=False)
     logo = serializers.CharField(allow_null=True, required=False)
+    landing_customization = serializers.DictField(required=False)
     phone = serializers.CharField(required=False, allow_blank=True)
     location = serializers.CharField(required=False, allow_blank=True)
     currency = serializers.CharField(required=False)

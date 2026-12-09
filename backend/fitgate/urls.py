@@ -128,12 +128,18 @@ urlpatterns = [
         FitGateSpectacularRedocView.as_view(url_name="schema"),
         name="redoc",
     ),
-    # Public assets (logos) serve route - strictly restricted to logos/
+    # Public assets serve routes - strictly restricted to logos/ and landing_images/
     path(
         "media/logos/<path:path>",
         serve,
         {"document_root": settings.MEDIA_ROOT / "logos"},
         name="public-logo-serve",
+    ),
+    path(
+        "media/landing_images/<path:path>",
+        serve,
+        {"document_root": settings.MEDIA_ROOT / "landing_images"},
+        name="public-landing-image-serve",
     ),
     # Catch-all for non-API, non-static, non-media paths to serve React SPA
     re_path(r"^(?!api/|static/|media/).*$", serve_react_app, name="spa-catchall"),
