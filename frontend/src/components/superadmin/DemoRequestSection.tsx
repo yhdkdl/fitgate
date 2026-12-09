@@ -228,8 +228,15 @@ export const DemoRequestSection: React.FC<DemoRequestSectionProps> = ({
                         : "—"}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-text">
-                        {req.gym_name}
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-text">
+                          {req.gym_name}
+                        </span>
+                        {req.desired_tier && (
+                          <Badge variant="info">
+                            {req.desired_tier.toUpperCase()}
+                          </Badge>
+                        )}
                       </div>
                       {req.city && (
                         <div className="text-xs text-text-muted flex items-center gap-1 mt-0.5">
@@ -333,6 +340,14 @@ export const DemoRequestSection: React.FC<DemoRequestSectionProps> = ({
               <div>
                 <span className="text-xs text-text-muted block">Location</span>
                 <span className="text-text">{selectedLead.city || "—"}</span>
+              </div>
+              <div>
+                <span className="text-xs text-text-muted block">
+                  Requested Plan
+                </span>
+                <span className="text-text font-semibold uppercase">
+                  {selectedLead.desired_tier || "Not specified"}
+                </span>
               </div>
               {selectedLead.message && (
                 <div className="sm:col-span-2 pt-2 border-t border-border/40">

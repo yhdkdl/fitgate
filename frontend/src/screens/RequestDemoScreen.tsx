@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import {
   CheckCircle,
   Mail,
@@ -9,12 +14,14 @@ import {
   Send,
 } from "lucide-react";
 import { submitPublicDemoRequest } from "../api/demoRequests";
+import { PLATFORM_PRICING_TIERS } from "../config/platformPricing";
 import { ApiError } from "../api/client";
 import { Alert } from "../components/ui/Alert";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { FormField } from "../components/ui/FormField";
 import { Input } from "../components/ui/Input";
+import { ThemeToggle } from "../components/ui/ThemeToggle";
 import { getTenantFromHostname } from "../utils/tenant";
 
 import {
@@ -31,17 +38,36 @@ interface DemoFieldErrors {
   contactName?: string;
   phone?: string;
   email?: string;
+  desiredTier?: string;
   message?: string;
   city?: string;
 }
 
+const DEMO_PLAN_OPTIONS = PLATFORM_PRICING_TIERS.filter(
+  (t) => t.id === "starter" || t.id === "growth"
+);
+
 export const RequestDemoScreen: React.FC = () => {
   const tenant = getTenantFromHostname();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const initialPlanRaw =
+    (location.state as { desiredTier?: string } | null)?.desiredTier ||
+    searchParams.get("plan") ||
+    "";
+  const initialPlan =
+    initialPlanRaw === "starter" || initialPlanRaw === "growth"
+      ? initialPlanRaw
+      : "";
+
   const [gymName, setGymName] = useState("");
   const [contactName, setContactName] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [email, setEmail] = useState("");
+  const [desiredTier, setDesiredTier] = useState<"" | "starter" | "growth">(
+    initialPlan
+  );
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
 
@@ -124,6 +150,7 @@ export const RequestDemoScreen: React.FC = () => {
         phone: normalizePhone(phone),
         city: city.trim(),
         email: email.trim().toLowerCase(),
+        ...(desiredTier ? { desired_tier: desiredTier } : {}),
         message: message.trim(),
         website: honeypot.trim(),
       });
@@ -184,8 +211,17 @@ export const RequestDemoScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
+    <div className="min-h-screen bg-bg text-text py-8 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
       <div className="w-full max-w-4xl">
+        <div className="flex items-center justify-between mb-6">
+          <Link
+            to="/"
+            className="text-xs font-semibold text-text-muted hover:text-text transition-colors"
+          >
+            &larr; Back to FitGate
+          </Link>
+          <ThemeToggle />
+        </div>
         {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/20 text-primary font-bold text-2xl mb-3 border border-primary/30">
@@ -228,6 +264,11 @@ export const RequestDemoScreen: React.FC = () => {
             <h2 className="text-2xl font-bold text-text mb-2">
               Demo Request Received!
             </h2>
+            {desiredTier && (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 text-primary text-xs font-semibold mb-4 border border-primary/30">
+                Requested Plan: <span className="uppercase">{desiredTier}</span>
+              </div>
+            )}
             <p className="text-text-muted mb-6">
               Thank you for reaching out. A FitGate product specialist will call
               or message you within 24 hours to arrange an interactive
@@ -433,6 +474,56 @@ export const RequestDemoScreen: React.FC = () => {
                       maxLength={254}
                       error={fieldErrors.email}
                     />
+                  </FormField>
+
+                  <FormField
+                    label="Platform Plan You Want a Demo Of (Optional)"
+                    htmlFor="demo-desired-tier"
+                    error={fieldErrors.desiredTier}
+                    helpText="Select Starter or Growth so our team tailors your demo walkthrough."
+                  >
+                    <div
+                      id="demo-desired-tier"
+                      role="radiogroup"
+                      aria-label="Platform Plan"
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    >
+                      {DEMO_PLAN_OPTIONS.map((plan) => {
+                        const isSelected = desiredTier === plan.id;
+                        return (
+                          <button
+                            key={plan.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={() =>
+                              setDesiredTier(
+                                isSelected
+                                  ? ""
+                                  : (plan.id as "starter" | "growth")
+                              )
+                            }
+                            className={`text-left p-3.5 rounded-xl border transition-all ${
+                              isSelected
+                                ? "border-primary bg-primary/10 ring-2 ring-primary/30"
+                                : "border-border bg-surface-2/40 hover:border-border/80"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-sm text-text uppercase">
+                                {plan.name}
+                              </span>
+                              <span className="text-xs font-semibold text-primary">
+                                {plan.pricePerYearETB.toLocaleString()} ETB/yr
+                              </span>
+                            </div>
+                            <p className="text-xs text-text-muted mt-1 leading-snug">
+                              {plan.tagline}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </FormField>
 
                   <FormField

@@ -69,12 +69,12 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
     it("renders 200 public entry portal with gym branding and sign in button", async () => {
       vi.mocked(gymsApi.getPublicGymEntry).mockResolvedValue({
         still_securing: false,
+        is_demo: false,
         gym_id: "gym-123",
         name: "Bole Power Fitness",
         subdomain: "bole-fitness",
         brand_color: "#FF5733",
         logo: "https://storage.fitgate.com/logo.webp",
-        is_demo: false,
         phone: "+251911223344",
         location: "Bole Atlas, Addis Ababa",
         currency: "ETB",

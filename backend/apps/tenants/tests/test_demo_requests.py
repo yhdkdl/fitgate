@@ -348,3 +348,44 @@ class TestDemoRequestsSuite:
             f"/api/platform/demo-requests/{fake_id}/convert/"
         )
         assert res_convert.status_code == 403
+
+    def test_public_demo_request_desired_tier_validation_and_convert(
+        self, super_admin, super_admin_client
+    ):
+        """Prospective gyms can specify starter or growth tier; pro is rejected."""
+        client = APIClient()
+
+        bad_res = client.post(
+            "/api/platform/demo-requests/public/",
+            data={
+                "gym_name": "Pro Attempt Gym",
+                "contact_name": "Abebe",
+                "phone": "+251911223344",
+                "desired_tier": "pro",
+            },
+            format="json",
+        )
+        assert bad_res.status_code == 400
+        assert "desired_tier" in bad_res.data
+
+        good_res = client.post(
+            "/api/platform/demo-requests/public/",
+            data={
+                "gym_name": "Growth Lead Gym",
+                "contact_name": "Selam",
+                "phone": "+251911223355",
+                "desired_tier": "growth",
+            },
+            format="json",
+        )
+        assert good_res.status_code == 201
+        demo_id = good_res.data["id"]
+
+        lead = DemoRequest.objects.get(id=demo_id)
+        assert lead.desired_tier == GymTenant.TIER_GROWTH
+
+        convert_res = super_admin_client.get(
+            f"/api/platform/demo-requests/{demo_id}/convert/"
+        )
+        assert convert_res.status_code == 200
+        assert convert_res.data["desired_tier"] == "growth"

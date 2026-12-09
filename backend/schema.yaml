@@ -5503,6 +5503,10 @@ components:
           type: string
           format: email
           readOnly: true
+        desired_tier:
+          allOf:
+          - $ref: '#/components/schemas/DesiredTierD87Enum'
+          readOnly: true
         message:
           type: string
           readOnly: true
@@ -5542,6 +5546,7 @@ components:
       - converted_gym
       - converted_gym_subdomain
       - created_at
+      - desired_tier
       - email
       - gym_name
       - handled_by
@@ -5568,6 +5573,8 @@ components:
           format: email
         location:
           type: string
+        desired_tier:
+          type: string
       required:
       - contact_email
       - contact_name
@@ -5589,6 +5596,16 @@ components:
         * `demo_done` - Demo Done
         * `converted` - Converted
         * `lost` - Lost
+    DesiredTierD87Enum:
+      enum:
+      - starter
+      - growth
+      - pro
+      type: string
+      description: |-
+        * `starter` - Starter
+        * `growth` - Growth
+        * `pro` - Pro
     DismissChecklistResponse:
       type: object
       properties:
@@ -7345,6 +7362,14 @@ components:
           type: string
       required:
       - subdomain
+    PublicDemoRequestDesiredTierEnum:
+      enum:
+      - starter
+      - growth
+      type: string
+      description: |-
+        * `starter` - Starter
+        * `growth` - Growth
     PublicDemoRequestRequest:
       type: object
       description: Public serializer for lead demo request submissions with honeypot
@@ -7373,6 +7398,11 @@ components:
             default: ''
           - type: string
             maxLength: 0
+        desired_tier:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/PublicDemoRequestDesiredTierEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         message:
           type: string
           default: ''

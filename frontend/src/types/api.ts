@@ -3467,6 +3467,7 @@ export interface components {
             readonly city: string;
             /** Format: email */
             readonly email: string;
+            readonly desired_tier: components["schemas"]["DesiredTierD87Enum"];
             readonly message: string;
             status?: components["schemas"]["DemoRequestStatusEnum"];
             notes?: string;
@@ -3491,6 +3492,7 @@ export interface components {
             /** Format: email */
             contact_email: string;
             location: string;
+            desired_tier?: string;
         };
         /**
          * @description * `new` - New
@@ -3501,6 +3503,13 @@ export interface components {
          * @enum {string}
          */
         DemoRequestStatusEnum: "new" | "contacted" | "demo_done" | "converted" | "lost";
+        /**
+         * @description * `starter` - Starter
+         *     * `growth` - Growth
+         *     * `pro` - Pro
+         * @enum {string}
+         */
+        DesiredTierD87Enum: "starter" | "growth" | "pro";
         DismissChecklistResponse: {
             is_dismissed: boolean;
             /** Format: date-time */
@@ -4237,6 +4246,12 @@ export interface components {
         ProposeSubdomainResponse: {
             subdomain: string;
         };
+        /**
+         * @description * `starter` - Starter
+         *     * `growth` - Growth
+         * @enum {string}
+         */
+        PublicDemoRequestDesiredTierEnum: "starter" | "growth";
         /** @description Public serializer for lead demo request submissions with honeypot field. */
         PublicDemoRequestRequest: {
             gym_name: string;
@@ -4245,6 +4260,8 @@ export interface components {
             /** @default  */
             city: string;
             email?: string;
+            /** @default  */
+            desired_tier: components["schemas"]["PublicDemoRequestDesiredTierEnum"] | components["schemas"]["BlankEnum"];
             /** @default  */
             message: string;
             /** @default  */

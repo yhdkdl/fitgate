@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { LandingScreen } from "../screens/LandingScreen";
 import { App } from "../App";
+import { ThemeProvider } from "../context/ThemeContext";
 import * as tenantUtils from "../utils/tenant";
 
 describe("Sprint 4d: Public Platform Landing Page", () => {
@@ -164,6 +165,12 @@ describe("Sprint 4d: Public Platform Landing Page", () => {
       expect(
         screen.getByRole("heading", { name: /multi-branch gym networks/i })
       ).toBeInTheDocument();
+
+      const chapaImg = screen.getByAltText(/digital payments telebirr chapa/i);
+      expect(chapaImg).toHaveAttribute(
+        "src",
+        "/images/chapa-payments-preview.svg"
+      );
     });
 
     it("displays the three tiers with transparent yearly pricing and feature checklists", () => {
@@ -268,6 +275,30 @@ describe("Sprint 4d: Public Platform Landing Page", () => {
       });
       expect(superAdminLink).toBeInTheDocument();
       expect(superAdminLink).toHaveAttribute("href", "/login");
+    });
+
+    it("supports toggling between light and dark mode on the platform landing page", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <ThemeProvider>
+          <MemoryRouter>
+            <LandingScreen />
+          </MemoryRouter>
+        </ThemeProvider>
+      );
+
+      const darkBtn = screen.getByRole("button", { name: /dark theme/i });
+      const lightBtn = screen.getByRole("button", { name: /light theme/i });
+      expect(lightBtn).toHaveAttribute("aria-pressed", "true");
+
+      await user.click(darkBtn);
+      expect(darkBtn).toHaveAttribute("aria-pressed", "true");
+      expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+      await user.click(lightBtn);
+      expect(lightBtn).toHaveAttribute("aria-pressed", "true");
+      expect(document.documentElement.classList.contains("dark")).toBe(false);
     });
   });
 

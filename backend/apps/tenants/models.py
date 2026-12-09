@@ -398,6 +398,12 @@ class DemoRequest(models.Model):
     phone = models.CharField(max_length=50)
     city = models.CharField(max_length=100, blank=True, default="")
     email = models.EmailField(blank=True, default="")
+    desired_tier = models.CharField(
+        max_length=20,
+        choices=GymTenant.TIER_CHOICES,
+        blank=True,
+        default="",
+    )
     message = models.TextField(blank=True, default="")
     status = models.CharField(
         max_length=20,

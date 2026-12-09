@@ -378,6 +378,7 @@ class PublicDemoRequestView(APIView):
             phone=data["phone"].strip(),
             city=data.get("city", "").strip(),
             email=data.get("email", "").strip().lower(),
+            desired_tier=data.get("desired_tier", ""),
             message=data.get("message", "").strip(),
             status=DemoRequest.STATUS_NEW,
         )
@@ -513,6 +514,7 @@ class DemoRequestConvertView(APIView):
             "contact_phone": demo.phone,
             "contact_email": demo.email,
             "location": demo.city,
+            "desired_tier": demo.desired_tier,
         }
         return Response(data, status=status.HTTP_200_OK)
 

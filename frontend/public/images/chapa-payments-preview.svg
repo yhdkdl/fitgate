@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none" role="img" aria-label="Chapa, Telebirr, and CBE Birr digital payment preview">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <linearGradient id="cardGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0.18" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bgGrad)" />
+  <circle cx="560" cy="40" r="140" fill="url(#cardGlow)" />
+  <circle cx="70" cy="330" r="110" fill="#2563EB" fill-opacity="0.12" />
+
+  <!-- Subtle grid -->
+  <g stroke="#334155" stroke-opacity="0.35" stroke-width="1">
+    <line x1="0" y1="90" x2="640" y2="90" />
+    <line x1="0" y1="180" x2="640" y2="180" />
+    <line x1="0" y1="270" x2="640" y2="270" />
+    <line x1="160" y1="0" x2="160" y2="360" />
+    <line x1="320" y1="0" x2="320" y2="360" />
+    <line x1="480" y1="0" x2="480" y2="360" />
+  </g>
+
+  <!-- Main Checkout Card -->
+  <rect x="64" y="46" width="320" height="268" rx="18" fill="#0B1220" stroke="#334155" stroke-width="1.5" />
+  <rect x="84" y="68" width="128" height="24" rx="12" fill="#10B981" fill-opacity="0.18" stroke="#10B981" stroke-opacity="0.45" />
+  <circle cx="98" cy="80" r="4" fill="#10B981" />
+  <text x="110" y="84" fill="#6EE7B7" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">CHAPA VERIFIED</text>
+
+  <text x="84" y="124" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">MEMBERSHIP RENEWAL</text>
+  <text x="84" y="160" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="800">2,500 ETB</text>
+
+  <!-- Payment Rail Pills -->
+  <rect x="84" y="182" width="84" height="32" rx="8" fill="#1E293B" stroke="#3B82F6" stroke-width="1.2" />
+  <text x="126" y="202" text-anchor="middle" fill="#93C5FD" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700">Telebirr</text>
+
+  <rect x="178" y="182" width="84" height="32" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1" />
+  <text x="220" y="202" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700">CBE Birr</text>
+
+  <rect x="272" y="182" width="92" height="32" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1" />
+  <text x="318" y="202" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700">Cards / Bank</text>
+
+  <!-- Bottom Confirmation Bar -->
+  <rect x="84" y="236" width="280" height="54" rx="12" fill="#10B981" fill-opacity="0.14" stroke="#10B981" stroke-opacity="0.35" />
+  <circle cx="110" cy="263" r="12" fill="#10B981" />
+  <path d="M104 263l4 4 8-8" stroke="#022C22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="132" y="259" fill="#ECFDF5" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700">Instant Activation</text>
+  <text x="132" y="275" fill="#A7F3D0" font-family="system-ui, -apple-system, sans-serif" font-size="11">Direct to your gym merchant account</text>
+
+  <!-- Floating Immutable Receipt Card -->
+  <rect x="406" y="76" width="174" height="196" rx="16" fill="#FFFFFF" />
+  <rect x="424" y="96" width="94" height="20" rx="6" fill="#DBEAFE" />
+  <text x="433" y="110" fill="#1D4ED8" font-family="monospace" font-size="11" font-weight="700">REC-000142</text>
+  <text x="424" y="138" fill="#0F172A" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="800">Audit Receipt</text>
+  <line x1="424" y1="150" x2="562" y2="150" stroke="#E2E8F0" stroke-width="1" />
+  <text x="424" y="172" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="11">Method</text>
+  <text x="562" y="172" text-anchor="end" fill="#0F172A" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">Chapa</text>
+  <text x="424" y="196" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="11">Cash / Bank</text>
+  <text x="562" y="196" text-anchor="end" fill="#0F172A" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700">Supported</text>
+  <text x="424" y="220" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="11">Status</text>
+  <rect x="498" y="207" width="64" height="18" rx="9" fill="#DCFCE7" />
+  <text x="530" y="219" text-anchor="middle" fill="#15803D" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700">CONFIRMED</text>
+  <rect x="424" y="238" width="138" height="16" rx="4" fill="#F1F5F9" />
+  <text x="493" y="249" text-anchor="middle" fill="#475569" font-family="monospace" font-size="9">IMMUTABLE LEDGER</text>
+</svg>
