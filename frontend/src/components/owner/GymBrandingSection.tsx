@@ -5,6 +5,7 @@ import {
   getGymSettings,
   getGymSubscription,
   updateGymSettings,
+  uploadGymLandingImage,
   uploadGymLogo,
   type GymSubscriptionDetails,
 } from "../../api/gyms";
@@ -17,7 +18,15 @@ import { Card } from "../ui/Card";
 import { FormField } from "../ui/FormField";
 import { Input } from "../ui/Input";
 import { Spinner } from "../ui/Spinner";
-import { ExternalLink, Eye, Palette, QrCode, Sparkles } from "lucide-react";
+import {
+  ExternalLink,
+  Eye,
+  Image as ImageIcon,
+  Palette,
+  QrCode,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
 import {
   focusFirstInvalidField,
   filterPhoneInput,
@@ -30,9 +39,16 @@ import {
 import {
   BRAND_COLOR_PRESETS,
   HERO_IMAGE_PRESETS,
+  SECTION_PHOTO_SLOTS,
   getGymLandingCustomization,
-  saveGymLandingCustomization,
+  mergeLandingCustomization,
+  resolveAboutImage,
   resolveHeroImage,
+  resolveProgramImage,
+  saveGymLandingCustomization,
+  toBackendLandingCustomization,
+  type LandingImageSlot,
+  type ProgramImageKey,
 } from "../../utils/gymLandingCustomization";
 
 export type GymSettingsSectionTab =
@@ -90,6 +106,16 @@ export const GymBrandingSection: React.FC<GymBrandingSectionProps> = ({
   const [heroSubtitle, setHeroSubtitle] = useState("");
   const [heroImagePreset, setHeroImagePreset] = useState("modern-iron");
   const [customHeroImage, setCustomHeroImage] = useState("");
+  const [aboutImage, setAboutImage] = useState("");
+  const [programImages, setProgramImages] = useState<
+    Partial<Record<ProgramImageKey, string>>
+  >({});
+  const [uploadingSlot, setUploadingSlot] = useState<LandingImageSlot | null>(
+    null
+  );
+  const [landingImageError, setLandingImageError] = useState<string | null>(
+    null
+  );
   const [operatingHours, setOperatingHours] = useState(
     "Mon - Sun: 6:00 AM - 10:00 PM"
   );
@@ -126,15 +152,20 @@ export const GymBrandingSection: React.FC<GymBrandingSectionProps> = ({
         );
         setGymTier((res as { tier?: string }).tier || "");
 
-        // Load landing customization
+        // Load landing customization (prefer backend-persisted settings over local fallback)
         const targetId = gymId || user?.gym_id;
-        const landing = getGymLandingCustomization(targetId);
+        const localLanding = getGymLandingCustomization(targetId);
+        const landing = mergeLandingCustomization(
+          localLanding,
+          res.landing_customization
+        );
         if (landing.heroMotto) setHeroMotto(landing.heroMotto);
         if (landing.heroSubtitle) setHeroSubtitle(landing.heroSubtitle);
         if (landing.heroImagePreset)
           setHeroImagePreset(landing.heroImagePreset);
-        if (landing.customHeroImage)
-          setCustomHeroImage(landing.customHeroImage);
+        setCustomHeroImage(landing.customHeroImage || "");
+        setAboutImage(landing.aboutImage || "");
+        setProgramImages(landing.programImages || {});
         if (landing.operatingHours) setOperatingHours(landing.operatingHours);
 
         if (user?.role === "owner" && !gymId) {
@@ -196,6 +227,62 @@ export const GymBrandingSection: React.FC<GymBrandingSectionProps> = ({
       setErrorMsg(msg);
     } finally {
       setUploadingLogo(false);
+    }
+  };
+
+  const updateLandingSlotValue = (slot: LandingImageSlot, value: string) => {
+    if (slot === "hero") {
+      setCustomHeroImage(value);
+      return;
+    }
+    if (slot === "about") {
+      setAboutImage(value);
+      return;
+    }
+    const slotMeta = SECTION_PHOTO_SLOTS.find((item) => item.slot === slot);
+    if (slotMeta?.programKey) {
+      const key = slotMeta.programKey;
+      setProgramImages((prev) => ({
+        ...prev,
+        [key]: value || undefined,
+      }));
+    }
+  };
+
+  const handleLandingImageUpload = async (
+    slot: LandingImageSlot,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const targetGymId = gymId || user?.gym_id;
+    if (!targetGymId) {
+      setLandingImageError("Gym ID is required to upload a landing image.");
+      return;
+    }
+
+    try {
+      setUploadingSlot(slot);
+      setLandingImageError(null);
+      setSuccessMsg(null);
+      const res = await uploadGymLandingImage(file, targetGymId, slot);
+      updateLandingSlotValue(slot, res.url);
+
+      const nextCustomization = mergeLandingCustomization(
+        getGymLandingCustomization(targetGymId),
+        res.landing_customization
+      );
+      saveGymLandingCustomization(targetGymId, nextCustomization);
+      setSuccessMsg("Landing page photo uploaded and saved.");
+    } catch (err: unknown) {
+      const msg =
+        (err as { data?: { detail?: string } })?.data?.detail ||
+        "Image upload failed. Please choose a JPEG, PNG, or WebP file under 5MB.";
+      setLandingImageError(msg);
+    } finally {
+      setUploadingSlot(null);
+      e.target.value = "";
     }
   };
 
@@ -296,6 +383,16 @@ export const GymBrandingSection: React.FC<GymBrandingSectionProps> = ({
           ]
         : [parseInt(memberReminderFirst, 10)];
 
+    const nextLandingCustomization = {
+      heroMotto: heroMotto.trim() || undefined,
+      heroSubtitle: heroSubtitle.trim() || undefined,
+      heroImagePreset,
+      customHeroImage: customHeroImage.trim() || undefined,
+      aboutImage: aboutImage.trim() || undefined,
+      programImages,
+      operatingHours: operatingHours.trim() || undefined,
+    };
+
     try {
       setSaving(true);
       await updateGymSettings(
@@ -307,19 +404,20 @@ export const GymBrandingSection: React.FC<GymBrandingSectionProps> = ({
           member_reminder_days: reminderDays,
           freeze_days_allowed:
             gymTier === "starter" ? 0 : Number(freezeDaysAllowed),
+          ...(!gymId && showLanding
+            ? {
+                landing_customization: toBackendLandingCustomization(
+                  nextLandingCustomization
+                ),
+              }
+            : {}),
         },
         gymId
       );
 
-      // Save custom landing appearance
+      // Keep local preview fallback in sync as well
       const targetId = gymId || user?.gym_id;
-      saveGymLandingCustomization(targetId, {
-        heroMotto: heroMotto.trim() || undefined,
-        heroSubtitle: heroSubtitle.trim() || undefined,
-        heroImagePreset,
-        customHeroImage: customHeroImage.trim() || undefined,
-        operatingHours: operatingHours.trim() || undefined,
-      });
+      saveGymLandingCustomization(targetId, nextLandingCustomization);
 
       setSuccessMsg("Gym settings and branding updated successfully.");
       if (trimmedColor && onAccentColorApplied) {
@@ -649,14 +747,33 @@ export const GymBrandingSection: React.FC<GymBrandingSectionProps> = ({
                 </FormField>
 
                 {/* Hero Cover Photography Selector */}
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-text block">
-                    Hero Cover Photography
-                  </label>
-                  <p className="text-xs text-text-muted">
-                    Choose a curated athletic preset or specify your gym&apos;s
-                    custom facility photo URL.
-                  </p>
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <label className="text-xs font-semibold uppercase tracking-wider text-text block">
+                        Hero Cover Photography
+                      </label>
+                      <p className="text-xs text-text-muted">
+                        Choose a curated athletic preset, upload a photo from
+                        your device (max 5MB, JPEG/PNG/WebP), or enter a custom
+                        URL.
+                      </p>
+                    </div>
+                    {customHeroImage && (
+                      <button
+                        type="button"
+                        onClick={() => setCustomHeroImage("")}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-border bg-surface-2 text-xs font-semibold text-text hover:bg-surface transition"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset to Preset</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {landingImageError && (
+                    <Alert variant="danger">{landingImageError}</Alert>
+                  )}
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
                     {HERO_IMAGE_PRESETS.map((preset) => (
@@ -685,14 +802,160 @@ export const GymBrandingSection: React.FC<GymBrandingSectionProps> = ({
                     ))}
                   </div>
 
-                  <div className="pt-2">
-                    <Input
-                      id="custom_hero_image"
-                      value={customHeroImage}
-                      onChange={(e) => setCustomHeroImage(e.target.value)}
-                      placeholder="Or enter custom image URL: https://..."
-                      className="text-xs font-mono"
-                    />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 items-center">
+                    <div>
+                      <label
+                        htmlFor="hero_image_upload"
+                        className="text-[11px] font-semibold text-text-muted block mb-1"
+                      >
+                        Upload Hero Image from File
+                      </label>
+                      <input
+                        id="hero_image_upload"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => handleLandingImageUpload("hero", e)}
+                        disabled={uploadingSlot !== null}
+                        className="block w-full text-xs text-text-muted file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 cursor-pointer"
+                      />
+                      {uploadingSlot === "hero" && (
+                        <p className="text-xs text-primary flex items-center gap-2 mt-1">
+                          <Spinner size="sm" /> Uploading hero image...
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="custom_hero_image"
+                        className="text-[11px] font-semibold text-text-muted block mb-1"
+                      >
+                        Or Custom Hero Image URL
+                      </label>
+                      <Input
+                        id="custom_hero_image"
+                        value={customHeroImage}
+                        onChange={(e) => setCustomHeroImage(e.target.value)}
+                        placeholder="https://... or /media/landing_images/..."
+                        className="text-xs font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Programs & About Section Photography */}
+                <div className="pt-4 border-t border-border space-y-3">
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-text flex items-center gap-1.5">
+                      <ImageIcon className="w-3.5 h-3.5 text-primary" />
+                      <span>Program Cards &amp; About Section Photos</span>
+                    </h4>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      Customize every remaining photo shown on your public gym
+                      landing page by choosing a file from your device or
+                      pasting a URL. Your gym logo in the header and footer can
+                      be changed under Branding &amp; Preferred Color.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {SECTION_PHOTO_SLOTS.map((slotMeta) => {
+                      const rawValue = slotMeta.programKey
+                        ? programImages[slotMeta.programKey] || ""
+                        : aboutImage;
+                      const previewUrl = slotMeta.programKey
+                        ? resolveProgramImage(
+                            { programImages },
+                            slotMeta.programKey
+                          )
+                        : resolveAboutImage({ aboutImage });
+                      const isCustom = Boolean(rawValue.trim());
+                      const isSlotUploading = uploadingSlot === slotMeta.slot;
+
+                      return (
+                        <div
+                          key={slotMeta.slot}
+                          className="rounded-xl border border-border bg-surface-2/40 p-3.5 space-y-3 flex flex-col justify-between"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="text-xs font-bold text-text">
+                                  {slotMeta.title}
+                                </div>
+                                <div className="text-[11px] text-text-muted">
+                                  {slotMeta.sectionLabel}
+                                </div>
+                              </div>
+                              <Badge variant={isCustom ? "info" : "neutral"}>
+                                {isCustom ? "Custom" : "Default"}
+                              </Badge>
+                            </div>
+
+                            <div className="rounded-lg overflow-hidden border border-border h-28 bg-black/20">
+                              <img
+                                src={previewUrl}
+                                alt={slotMeta.title}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <label
+                              htmlFor={`landing_upload_${slotMeta.slot}`}
+                              className="sr-only"
+                            >
+                              Upload photo for {slotMeta.title}
+                            </label>
+                            <input
+                              id={`landing_upload_${slotMeta.slot}`}
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              onChange={(e) =>
+                                handleLandingImageUpload(slotMeta.slot, e)
+                              }
+                              disabled={uploadingSlot !== null}
+                              className="block w-full text-[11px] text-text-muted file:mr-2.5 file:py-1.5 file:px-2.5 file:rounded-md file:border-0 file:text-[11px] file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 cursor-pointer"
+                            />
+                            {isSlotUploading && (
+                              <p className="text-[11px] text-primary flex items-center gap-1.5">
+                                <Spinner size="sm" /> Uploading...
+                              </p>
+                            )}
+
+                            <div className="flex items-center gap-1.5">
+                              <Input
+                                id={`landing_url_${slotMeta.slot}`}
+                                aria-label={`Image URL for ${slotMeta.title}`}
+                                value={rawValue}
+                                onChange={(e) =>
+                                  updateLandingSlotValue(
+                                    slotMeta.slot,
+                                    e.target.value
+                                  )
+                                }
+                                placeholder="Or custom URL..."
+                                className="text-[11px] font-mono"
+                              />
+                              {isCustom && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateLandingSlotValue(slotMeta.slot, "")
+                                  }
+                                  title="Reset to default photo"
+                                  aria-label={`Reset ${slotMeta.title} to default`}
+                                  className="px-2 py-2 rounded-md border border-border bg-surface text-text-muted hover:text-text hover:bg-surface-2 transition shrink-0"
+                                >
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -941,7 +1204,10 @@ export const GymBrandingSection: React.FC<GymBrandingSectionProps> = ({
             )}
 
             <div className="flex justify-end pt-4 border-t border-border">
-              <Button type="submit" disabled={saving || uploadingLogo}>
+              <Button
+                type="submit"
+                disabled={saving || uploadingLogo || uploadingSlot !== null}
+              >
                 {saving ? "Saving Changes..." : "Save Branding Settings"}
               </Button>
             </div>

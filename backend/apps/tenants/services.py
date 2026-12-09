@@ -32,6 +32,148 @@ from apps.tenants.uapi import BaseUAPIClient, get_uapi_client
 
 logger = logging.getLogger(__name__)
 
+LANDING_STRING_LIMITS = {
+    "hero_motto": 120,
+    "hero_subtitle": 500,
+    "operating_hours": 160,
+    "hero_image_preset": 60,
+}
+LANDING_IMAGE_KEYS = frozenset({"hero_image", "about_image"})
+PROGRAM_IMAGE_KEYS = frozenset({"strength", "cardio", "coaching", "ai_plans"})
+LANDING_SLOT_TARGETS = {
+    "hero": ("hero_image",),
+    "about": ("about_image",),
+    "program_strength": ("program_images", "strength"),
+    "program_cardio": ("program_images", "cardio"),
+    "program_coaching": ("program_images", "coaching"),
+    "program_ai_plans": ("program_images", "ai_plans"),
+}
+
+
+def validate_public_image_url(value: Any, field_name: str = "image") -> str:
+    """Validate and trim a public landing page image URL or local /media/ path."""
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise ValidationError({field_name: ["Image reference must be a text URL."]})
+    cleaned = value.strip()
+    if not cleaned:
+        return ""
+    if len(cleaned) > 500:
+        raise ValidationError({field_name: ["Image URL cannot exceed 500 characters."]})
+    if ".." in cleaned or "\\" in cleaned:
+        raise ValidationError({field_name: ["Invalid image path."]})
+    lower = cleaned.lower()
+    if (
+        lower.startswith("/media/landing_images/")
+        or lower.startswith("/media/logos/")
+        or lower.startswith("https://")
+        or lower.startswith("http://")
+    ):
+        return cleaned
+    raise ValidationError(
+        {
+            field_name: [
+                "Image URL must start with https://, http://, or an uploaded /media/ path."
+            ]
+        }
+    )
+
+
+def normalize_landing_customization(
+    payload: Any, existing: Optional[dict] = None
+) -> dict:
+    """Validate and merge partial gym landing page customization settings."""
+    if not isinstance(payload, dict):
+        raise ValidationError({"landing_customization": ["Must be a JSON object."]})
+
+    allowed_top = set(LANDING_STRING_LIMITS) | LANDING_IMAGE_KEYS | {"program_images"}
+    unknown = set(payload.keys()) - allowed_top
+    if unknown:
+        raise ValidationError(
+            {
+                "landing_customization": [
+                    f"Unsupported field(s): {', '.join(sorted(unknown))}."
+                ]
+            }
+        )
+
+    merged = dict(existing or {})
+    merged_programs = dict(merged.get("program_images") or {})
+
+    for key, max_len in LANDING_STRING_LIMITS.items():
+        if key not in payload:
+            continue
+        raw = payload[key]
+        if raw is None:
+            merged.pop(key, None)
+            continue
+        if not isinstance(raw, str):
+            raise ValidationError({key: ["Must be a string."]})
+        cleaned = raw.strip()
+        if len(cleaned) > max_len:
+            raise ValidationError({key: [f"Must be at most {max_len} characters."]})
+        if cleaned:
+            merged[key] = cleaned
+        else:
+            merged.pop(key, None)
+
+    for key in LANDING_IMAGE_KEYS:
+        if key not in payload:
+            continue
+        cleaned_url = validate_public_image_url(payload[key], field_name=key)
+        if cleaned_url:
+            merged[key] = cleaned_url
+        else:
+            merged.pop(key, None)
+
+    if "program_images" in payload:
+        prog_payload = payload["program_images"]
+        if prog_payload is None:
+            merged_programs = {}
+        elif not isinstance(prog_payload, dict):
+            raise ValidationError({"program_images": ["Must be an object."]})
+        else:
+            unknown_prog = set(prog_payload.keys()) - PROGRAM_IMAGE_KEYS
+            if unknown_prog:
+                raise ValidationError(
+                    {
+                        "program_images": [
+                            f"Unsupported program slot(s): {', '.join(sorted(unknown_prog))}."
+                        ]
+                    }
+                )
+            for slot_key, raw_url in prog_payload.items():
+                cleaned_url = validate_public_image_url(
+                    raw_url, field_name=f"program_images.{slot_key}"
+                )
+                if cleaned_url:
+                    merged_programs[slot_key] = cleaned_url
+                else:
+                    merged_programs.pop(slot_key, None)
+
+    if merged_programs:
+        merged["program_images"] = merged_programs
+    else:
+        merged.pop("program_images", None)
+
+    return merged
+
+
+def apply_landing_image_slot(existing: Optional[dict], slot: str, url: str) -> dict:
+    """Return a copy of landing_customization with the given uploaded slot URL applied."""
+    target = LANDING_SLOT_TARGETS.get(slot)
+    if not target:
+        raise ValidationError("Invalid landing page image slot.")
+    updated = dict(existing or {})
+    if len(target) == 1:
+        updated[target[0]] = url
+    else:
+        nested = dict(updated.get(target[0]) or {})
+        nested[target[1]] = url
+        updated[target[0]] = nested
+    return updated
+
 
 def propose_subdomain(name: str) -> str:
     """
@@ -599,6 +741,12 @@ def update_gym_settings(
     if "logo" in data:
         config.logo = data["logo"]
         update_fields.append("logo")
+    if "landing_customization" in data:
+        config.landing_customization = normalize_landing_customization(
+            data["landing_customization"],
+            existing=getattr(config, "landing_customization", None),
+        )
+        update_fields.append("landing_customization")
     if "show_unavailable_equipment" in data:
         config.show_unavailable_equipment = data["show_unavailable_equipment"]
         update_fields.append("show_unavailable_equipment")

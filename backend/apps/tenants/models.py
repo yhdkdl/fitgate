@@ -179,6 +179,7 @@ class GymConfig(models.Model):
         max_length=7, null=True, blank=True, validators=[validate_hex_color]
     )
     logo = models.CharField(max_length=500, null=True, blank=True)
+    landing_customization = models.JSONField(default=dict, blank=True)
     show_unavailable_equipment = models.BooleanField(default=False)
     is_equipment_list_complete = models.BooleanField(default=False)
     telegram_channel = models.CharField(max_length=33, blank=True, default="")

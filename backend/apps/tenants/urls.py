@@ -38,6 +38,7 @@ from apps.tenants.views import (
     PublicDemoRequestView,
     ServeMemberPhotoView,
     TelegramTestMessageView,
+    UploadGymLandingImageView,
     UploadGymLogoView,
     UploadMemberPhotoView,
 )
@@ -130,6 +131,11 @@ urlpatterns = [
         "api/media/gym-logo/<uuid:gym_id>/",
         UploadGymLogoView.as_view(),
         name="media-gym-logo-upload",
+    ),
+    path(
+        "api/media/gym-landing-image/<uuid:gym_id>/",
+        UploadGymLandingImageView.as_view(),
+        name="media-gym-landing-image-upload",
     ),
     # Gym Settings & Branding (Sprint 4c)
     path(

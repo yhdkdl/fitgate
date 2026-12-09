@@ -4,6 +4,10 @@
 
 import { apiFetch } from "./client";
 import type { components } from "../types/api";
+import type {
+  BackendLandingCustomization,
+  LandingImageSlot,
+} from "../utils/gymLandingCustomization";
 
 export type CreateGymRequest =
   components["schemas"]["CreateGymRequestRequest"] & {
@@ -21,29 +25,40 @@ export type GymTenantSummary = components["schemas"]["GymTenantSummary"] & {
   public_contact_phone?: string;
 };
 export type ConfirmTLSResponse = components["schemas"]["ConfirmTLSResponse"];
-export type GymPublicEntryResponse =
-  components["schemas"]["GymPublicEntryResponse"] & {
-    is_demo?: boolean;
-    plans?: Array<{
-      id: string;
-      name: string;
-      description?: string;
-      duration_value: number;
-      duration_unit: string;
-      price_etb: string;
-      trainer_inclusive: boolean;
-    }>;
-    has_group_classes?: boolean;
-    public_contact_phone?: string;
-    contact_line?: string;
-  };
+export type GymPublicEntryResponse = Omit<
+  components["schemas"]["GymPublicEntryResponse"],
+  "landing_customization"
+> & {
+  is_demo?: boolean;
+  landing_customization?: BackendLandingCustomization;
+  plans?: Array<{
+    id: string;
+    name: string;
+    description?: string;
+    duration_value: number;
+    duration_unit: string;
+    price_etb: string;
+    trainer_inclusive: boolean;
+  }>;
+  has_group_classes?: boolean;
+  public_contact_phone?: string;
+  contact_line?: string;
+};
 export type FirstRunChecklistResponse =
   components["schemas"]["FirstRunChecklistResponse"];
-export type GymConfig = components["schemas"]["GymConfig"] & {
+export type GymConfig = Omit<
+  components["schemas"]["GymConfig"],
+  "landing_customization"
+> & {
   disabled_roles?: string[];
+  landing_customization?: BackendLandingCustomization;
 };
-export type PatchedGymSettingsUpdateRequest =
-  components["schemas"]["PatchedGymSettingsUpdateRequest"];
+export type PatchedGymSettingsUpdateRequest = Omit<
+  components["schemas"]["PatchedGymSettingsUpdateRequest"],
+  "landing_customization"
+> & {
+  landing_customization?: BackendLandingCustomization;
+};
 export type DismissChecklistResponse =
   components["schemas"]["DismissChecklistResponse"];
 
@@ -62,11 +77,14 @@ export async function listGyms(params?: {
   search?: string;
 }): Promise<GymTenantSummary[]> {
   const query = new URLSearchParams();
-  if (params?.status && params.status !== "all") query.set("status", params.status);
+  if (params?.status && params.status !== "all")
+    query.set("status", params.status);
   if (params?.tier && params.tier !== "all") query.set("tier", params.tier);
   if (params?.search) query.set("search", params.search);
   const qs = query.toString();
-  return await apiFetch<GymTenantSummary[]>(`/api/platform/gyms/${qs ? `?${qs}` : ""}`);
+  return await apiFetch<GymTenantSummary[]>(
+    `/api/platform/gyms/${qs ? `?${qs}` : ""}`
+  );
 }
 
 export async function proposeSubdomain(name: string): Promise<string> {
@@ -159,30 +177,61 @@ export async function uploadGymLogo(
   });
 }
 
+export async function uploadGymLandingImage(
+  file: File,
+  gymId: string,
+  slot: LandingImageSlot
+): Promise<{
+  slot: LandingImageSlot;
+  url: string;
+  landing_customization: BackendLandingCustomization;
+}> {
+  const formData = new FormData();
+  formData.append("slot", slot);
+  formData.append("image", file);
+  return await apiFetch<{
+    slot: LandingImageSlot;
+    url: string;
+    landing_customization: BackendLandingCustomization;
+  }>(`/api/media/gym-landing-image/${gymId}/`, {
+    method: "POST",
+    body: formData,
+  });
+}
+
 export async function terminateGym(
   gymId: string,
   subdomainConfirmation: string
 ): Promise<GymTenantSummary> {
-  return await apiFetch<GymTenantSummary>(`/api/platform/gyms/${gymId}/terminate/`, {
-    method: "POST",
-    body: JSON.stringify({ subdomain_confirmation: subdomainConfirmation }),
-  });
+  return await apiFetch<GymTenantSummary>(
+    `/api/platform/gyms/${gymId}/terminate/`,
+    {
+      method: "POST",
+      body: JSON.stringify({ subdomain_confirmation: subdomainConfirmation }),
+    }
+  );
 }
 
 export async function reinstateGym(
   gymId: string,
   subdomainConfirmation: string
 ): Promise<GymTenantSummary> {
-  return await apiFetch<GymTenantSummary>(`/api/platform/gyms/${gymId}/reinstate/`, {
-    method: "POST",
-    body: JSON.stringify({ subdomain_confirmation: subdomainConfirmation }),
-  });
+  return await apiFetch<GymTenantSummary>(
+    `/api/platform/gyms/${gymId}/reinstate/`,
+    {
+      method: "POST",
+      body: JSON.stringify({ subdomain_confirmation: subdomainConfirmation }),
+    }
+  );
 }
 
 export async function suspendGym(gymId: string): Promise<GymTenantSummary> {
-  return await apiFetch<GymTenantSummary>(`/api/platform/gyms/${gymId}/suspend/`, {
-    method: "POST",
-  });
+  return await apiFetch<GymTenantSummary>(
+    `/api/platform/gyms/${gymId}/suspend/`,
+    {
+      method: "POST",
+    }
+  );
 }
 
 export async function renewGym(
@@ -190,10 +239,13 @@ export async function renewGym(
   amountEtb: string,
   reference: string
 ): Promise<GymTenantSummary> {
-  return await apiFetch<GymTenantSummary>(`/api/platform/gyms/${gymId}/renew/`, {
-    method: "POST",
-    body: JSON.stringify({ amount_etb: amountEtb, reference }),
-  });
+  return await apiFetch<GymTenantSummary>(
+    `/api/platform/gyms/${gymId}/renew/`,
+    {
+      method: "POST",
+      body: JSON.stringify({ amount_etb: amountEtb, reference }),
+    }
+  );
 }
 
 export interface PlatformAnalyticsOverview {
@@ -271,7 +323,9 @@ export async function createPlatformNotice(
   });
 }
 
-export async function withdrawPlatformNotice(id: string): Promise<PlatformNotice> {
+export async function withdrawPlatformNotice(
+  id: string
+): Promise<PlatformNotice> {
   return await apiFetch<PlatformNotice>(`/api/platform/notices/${id}/`, {
     method: "PATCH",
   });
@@ -303,7 +357,6 @@ export async function getGymSubscription(): Promise<GymSubscriptionDetails> {
   return await apiFetch<GymSubscriptionDetails>("/api/gym/subscription/");
 }
 
-
 export interface GymDetails {
   public_contact_phone: string;
   location: string;
@@ -334,8 +387,11 @@ export async function updatePlatformGymDetails(
     contact_email?: string;
   }
 ): Promise<GymTenantSummary> {
-  return await apiFetch<GymTenantSummary>(`/api/platform/gyms/${gymId}/details/`, {
-    method: "PATCH",
-    body: JSON.stringify(data),
-  });
+  return await apiFetch<GymTenantSummary>(
+    `/api/platform/gyms/${gymId}/details/`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }
+  );
 }

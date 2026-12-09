@@ -14,6 +14,7 @@ vi.mock("../api/gyms", () => ({
   getGymSettings: vi.fn(),
   updateGymSettings: vi.fn(),
   uploadGymLogo: vi.fn(),
+  uploadGymLandingImage: vi.fn(),
 }));
 
 vi.mock("../context/AuthContext", () => ({
@@ -37,6 +38,7 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
     it("renders 503 still being secured state when certificate is unconfirmed", async () => {
       vi.mocked(gymsApi.getPublicGymEntry).mockResolvedValue({
         still_securing: true,
+        is_demo: false,
         name: "Bole Power Fitness",
         online_payment_verified: false,
         has_group_classes: false,
@@ -72,6 +74,7 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
         subdomain: "bole-fitness",
         brand_color: "#FF5733",
         logo: "https://storage.fitgate.com/logo.webp",
+        is_demo: false,
         phone: "+251911223344",
         location: "Bole Atlas, Addis Ababa",
         currency: "ETB",
@@ -96,6 +99,62 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
       expect(screen.getAllByText("Log in")[0]).toBeInTheDocument();
       expect(screen.getAllByText("Register")[0]).toBeInTheDocument();
       expect(screen.getByText("Membership Plans")).toBeInTheDocument();
+    });
+
+    it("renders all custom landing page photos from backend configuration", async () => {
+      vi.mocked(gymsApi.getPublicGymEntry).mockResolvedValue({
+        still_securing: false,
+        gym_id: "gym-123",
+        name: "Bole Power Fitness",
+        subdomain: "bole-fitness",
+        brand_color: "#FF5733",
+        logo: "/media/logos/custom_logo.webp",
+        is_demo: false,
+        phone: "+251911223344",
+        location: "Bole Atlas, Addis Ababa",
+        currency: "ETB",
+        online_payment_verified: true,
+        has_group_classes: false,
+        landing_customization: {
+          hero_image: "/media/landing_images/custom_hero.webp",
+          about_image: "/media/landing_images/custom_about.webp",
+          program_images: {
+            strength: "/media/landing_images/custom_strength.webp",
+            cardio: "/media/landing_images/custom_cardio.webp",
+            coaching: "/media/landing_images/custom_coaching.webp",
+            ai_plans: "/media/landing_images/custom_ai.webp",
+          },
+        },
+      });
+
+      render(
+        <MemoryRouter>
+          <GymEntryScreen />
+        </MemoryRouter>
+      );
+
+      expect(
+        await screen.findByAltText("Bole Power Fitness Facility")
+      ).toHaveAttribute("src", "/media/landing_images/custom_hero.webp");
+      expect(screen.getByAltText("Strength Training")).toHaveAttribute(
+        "src",
+        "/media/landing_images/custom_strength.webp"
+      );
+      expect(screen.getByAltText("Functional HIIT")).toHaveAttribute(
+        "src",
+        "/media/landing_images/custom_cardio.webp"
+      );
+      expect(screen.getByAltText("Personal Training")).toHaveAttribute(
+        "src",
+        "/media/landing_images/custom_coaching.webp"
+      );
+      expect(screen.getByAltText("AI Fitness Plans")).toHaveAttribute(
+        "src",
+        "/media/landing_images/custom_ai.webp"
+      );
+      expect(
+        screen.getByAltText("Discipline Focus Strong Consistent")
+      ).toHaveAttribute("src", "/media/landing_images/custom_about.webp");
     });
   });
 
@@ -176,6 +235,8 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
       has_ai_plans: false,
       has_analytics: false,
       has_group_classes: false,
+      has_notices: false,
+      has_expenses: false,
       has_multi_branch: false,
       freeze_days_cap: 30,
       freeze_days_allowed: 0,
@@ -184,9 +245,11 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
       member_reminder_days: [7, 2],
       brand_color: "#1E40AF",
       logo: "https://storage.fitgate.com/logo.webp",
+      landing_customization: {},
       show_unavailable_equipment: false,
       is_equipment_list_complete: false,
       telegram_channel: "",
+      disabled_roles: [],
       first_run_dismissed_at: null,
     };
 
@@ -260,6 +323,47 @@ describe("Sprint 4c: Gym branding, entry page, first-run checklist", () => {
           "Gym settings and branding updated successfully."
         )
       ).toBeInTheDocument();
+    });
+
+    it("uploads custom files for hero, program cards, and about section photos", async () => {
+      vi.mocked(gymsApi.getGymSettings).mockResolvedValue(mockConfig);
+      vi.mocked(gymsApi.uploadGymLandingImage).mockResolvedValue({
+        slot: "program_strength",
+        url: "/media/landing_images/uploaded_strength.webp",
+        landing_customization: {
+          program_images: {
+            strength: "/media/landing_images/uploaded_strength.webp",
+          },
+        },
+      });
+
+      render(<GymBrandingSection gymId="gym-123" section="landing" />);
+
+      await screen.findByText("Hero Cover Photography");
+      expect(
+        screen.getByText("Program Cards & About Section Photos")
+      ).toBeInTheDocument();
+
+      const strengthFileInput = document.getElementById(
+        "landing_upload_program_strength"
+      ) as HTMLInputElement;
+      const testFile = new File(["img"], "strength.png", { type: "image/png" });
+      await userEvent.upload(strengthFileInput, testFile);
+
+      await waitFor(() => {
+        expect(gymsApi.uploadGymLandingImage).toHaveBeenCalledWith(
+          testFile,
+          "gym-123",
+          "program_strength"
+        );
+      });
+
+      expect(
+        await screen.findByText("Landing page photo uploaded and saved.")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByLabelText("Image URL for Strength & Hypertrophy")
+      ).toHaveValue("/media/landing_images/uploaded_strength.webp");
     });
   });
 });

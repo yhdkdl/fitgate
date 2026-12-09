@@ -230,6 +230,18 @@ def save_member_photo(gym_id: Any, uploaded_file) -> str:
     return relative_path
 
 
+ALLOWED_LANDING_IMAGE_SLOTS = frozenset(
+    {
+        "hero",
+        "program_strength",
+        "program_cardio",
+        "program_coaching",
+        "program_ai_plans",
+        "about",
+    }
+)
+
+
 def save_gym_logo(gym_id: Any, uploaded_file) -> str:
     """
     Validate, process, and save a gym logo into public storage.
@@ -240,6 +252,26 @@ def save_gym_logo(gym_id: Any, uploaded_file) -> str:
         max_dimensions=(500, 500),
     )
     relative_path = f"logos/{gym_id}_{random_filename}"
+    storage = get_storage()
+    return storage.save_public_asset(relative_path, content_file)
+
+
+def save_gym_landing_image(gym_id: Any, slot: str, uploaded_file) -> str:
+    """
+    Validate, process, and save a public gym landing page photo into public storage.
+    Supports JPEG/PNG/WebP up to 5 MB, strips EXIF, converts to WebP (max 1600x1200).
+    Path: landing_images/{gym_id}_{slot}_{random_name}.webp
+    """
+    normalized_slot = (slot or "").strip().lower()
+    if normalized_slot not in ALLOWED_LANDING_IMAGE_SLOTS:
+        raise ValidationError("Invalid landing page image slot.")
+
+    content_file, random_filename = validate_and_process_image(
+        uploaded_file,
+        max_size_bytes=5 * 1024 * 1024,
+        max_dimensions=(1600, 1200),
+    )
+    relative_path = f"landing_images/{gym_id}_{normalized_slot}_{random_filename}"
     storage = get_storage()
     return storage.save_public_asset(relative_path, content_file)
 

@@ -570,15 +570,6 @@ paths:
   /api/gym/classes/:
     get:
       operationId: gym_classes_retrieve
-      description: |-
-        GET: List sessions for the gym.
-             Query params:
-             - start_date (YYYY-MM-DD): defaults to today
-             - end_date (YYYY-MM-DD): defaults to today + 14 days
-             - trainer_id (UUID): filter by trainer
-             - status: scheduled/cancelled (defaults to scheduled, or 'all')
-        POST: Create a session (with optional repeat_weeks 1-12).
-              Restricted to Owner and Manager.
       tags:
       - gym
       security:
@@ -588,15 +579,6 @@ paths:
           description: No response body
     post:
       operationId: gym_classes_create
-      description: |-
-        GET: List sessions for the gym.
-             Query params:
-             - start_date (YYYY-MM-DD): defaults to today
-             - end_date (YYYY-MM-DD): defaults to today + 14 days
-             - trainer_id (UUID): filter by trainer
-             - status: scheduled/cancelled (defaults to scheduled, or 'all')
-        POST: Create a session (with optional repeat_weeks 1-12).
-              Restricted to Owner and Manager.
       tags:
       - gym
       security:
@@ -607,9 +589,6 @@ paths:
   /api/gym/classes/{id}/:
     get:
       operationId: gym_classes_retrieve_2
-      description: |-
-        GET: Retrieve session detail.
-        PATCH: Update session (Owner and Manager only).
       parameters:
       - in: path
         name: id
@@ -626,9 +605,6 @@ paths:
           description: No response body
     patch:
       operationId: gym_classes_partial_update
-      description: |-
-        GET: Retrieve session detail.
-        PATCH: Update session (Owner and Manager only).
       parameters:
       - in: path
         name: id
@@ -646,10 +622,6 @@ paths:
   /api/gym/classes/{id}/attendance/:
     post:
       operationId: gym_classes_attendance_create
-      description: |-
-        POST: Mark attendance for a member in a class.
-        Allowed roles: Owner, Manager, or the assigned Trainer.
-        Does NOT create daily Attendance check-in rows.
       parameters:
       - in: path
         name: id
@@ -667,10 +639,6 @@ paths:
   /api/gym/classes/{id}/book/:
     post:
       operationId: gym_classes_book_create
-      description: |-
-        POST: Book a slot in a class session.
-        - Member books themselves.
-        - Owner, Manager, Reception can book on behalf of a member (providing member_id).
       parameters:
       - in: path
         name: id
@@ -688,7 +656,6 @@ paths:
   /api/gym/classes/{id}/cancel/:
     post:
       operationId: gym_classes_cancel_create
-      description: Cancel a scheduled class session. Owner and Manager only.
       parameters:
       - in: path
         name: id
@@ -706,12 +673,6 @@ paths:
   /api/gym/classes/{id}/cancel-booking/:
     post:
       operationId: gym_classes_cancel_booking_create
-      description: |-
-        POST: Cancel a booking.
-        - Member can cancel their own booking (<= 2 hours cutoff).
-        - Staff (Owner, Manager, Reception) can cancel anytime prior to class start.
-        Query param or body param `booking_id` can be used.
-        If Member role and no booking_id passed, finds the member's active booking for session pk.
       parameters:
       - in: path
         name: id
@@ -729,9 +690,6 @@ paths:
   /api/gym/classes/{id}/roster/:
     get:
       operationId: gym_classes_roster_retrieve
-      description: |-
-        Retrieve roster of booked members for a session.
-        Allowed: Owner, Manager, Reception, or assigned Trainer.
       parameters:
       - in: path
         name: id
@@ -749,9 +707,6 @@ paths:
   /api/gym/classes/my-bookings/:
     get:
       operationId: gym_classes_my_bookings_retrieve
-      description: |-
-        GET: List current member's upcoming and past class bookings.
-        Only accessible by members.
       tags:
       - gym
       security:
@@ -762,9 +717,6 @@ paths:
   /api/gym/classes/my-trainer-classes/:
     get:
       operationId: gym_classes_my_trainer_classes_retrieve
-      description: |-
-        GET: List sessions assigned to the requesting trainer.
-        Upcoming first, then past.
       tags:
       - gym
       security:
@@ -775,9 +727,33 @@ paths:
   /api/gym/classes/trainer-sessions/:
     get:
       operationId: gym_classes_trainer_sessions_retrieve
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/gym/details/:
+    get:
+      operationId: gym_details_retrieve
       description: |-
-        GET: List sessions assigned to the requesting trainer.
-        Upcoming first, then past.
+        Gym Owner endpoint to view and update gym public contact details (public contact phone and address).
+        Tier-exempt (available on every tier).
+        Restricted to Owner only. Manager, Reception, Trainer, Member are refused (403).
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: gym_details_partial_update
+      description: |-
+        Gym Owner endpoint to view and update gym public contact details (public contact phone and address).
+        Tier-exempt (available on every tier).
+        Restricted to Owner only. Manager, Reception, Trainer, Member are refused (403).
       tags:
       - gym
       security:
@@ -1531,7 +1507,6 @@ paths:
   /api/gym/members/{member_id}/plans/:
     get:
       operationId: gym_members_plans_list
-      description: List training plans or generate a new draft for a member.
       summary: List training plans for a member
       parameters:
       - in: path
@@ -1555,7 +1530,6 @@ paths:
           description: ''
     post:
       operationId: gym_members_plans_create
-      description: List training plans or generate a new draft for a member.
       summary: Generate a training plan draft for a member
       parameters:
       - in: path
@@ -1589,8 +1563,6 @@ paths:
   /api/gym/members/{member_id}/plans/status/:
     get:
       operationId: gym_members_plans_status_retrieve
-      description: Returns plan generation prerequisites and readiness status for
-        a member.
       summary: Get plan generation prerequisites status for a member
       parameters:
       - in: path
@@ -2038,6 +2010,7 @@ paths:
       description: |-
         List notices for all authenticated gym users (members and staff).
         Post notice for Owner and Manager only, with optional Telegram channel broadcast.
+        Gated by GymConfig.has_notices (Growth/Pro only).
       tags:
       - gym
       security:
@@ -2050,6 +2023,7 @@ paths:
       description: |-
         List notices for all authenticated gym users (members and staff).
         Post notice for Owner and Manager only, with optional Telegram channel broadcast.
+        Gated by GymConfig.has_notices (Growth/Pro only).
       tags:
       - gym
       security:
@@ -2136,6 +2110,72 @@ paths:
               schema:
                 $ref: '#/components/schemas/GymPaymentConfig'
           description: ''
+  /api/gym/payment-config/receiving-accounts/:
+    get:
+      operationId: gym_payment_config_receiving_accounts_list
+      description: Returns list of receiving accounts configured for this gym.
+      summary: List gym receiving bank accounts
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GymReceivingAccount'
+          description: ''
+    post:
+      operationId: gym_payment_config_receiving_accounts_create
+      description: Owner adds a receiving account (up to 5 accounts per gym).
+      summary: Add gym receiving bank account
+      tags:
+      - gym
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GymReceivingAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GymReceivingAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GymReceivingAccountRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GymReceivingAccount'
+          description: ''
+        '400':
+          description: Validation error or max limit exceeded
+  /api/gym/payment-config/receiving-accounts/{id}/:
+    delete:
+      operationId: gym_payment_config_receiving_accounts_destroy
+      description: Owner deletes a receiving account.
+      summary: Delete gym receiving bank account
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: Deleted successfully
   /api/gym/payment-config/test/:
     post:
       operationId: gym_payment_config_test_create
@@ -2474,6 +2514,21 @@ paths:
       responses:
         '200':
           description: Plan deactivated
+  /api/gym/platform-notices/:
+    get:
+      operationId: gym_platform_notices_retrieve
+      description: |-
+        Gym-side endpoint for Owner to view platform notices from FitGate.
+        Tier-exempt (available on Starter, Growth, etc.).
+        Only for role Owner.
+        Suspended and terminated gyms receive nothing.
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/gym/receipts/{receipt_id}/:
     get:
       operationId: gym_receipts_retrieve
@@ -2801,6 +2856,132 @@ paths:
           description: Staff member not found
         '429':
           description: Daily resend limit reached
+  /api/gym/subscription/:
+    get:
+      operationId: gym_subscription_retrieve
+      description: |-
+        Read-only gym subscription information for Owner.
+        Returns: tier, status, subscription_expires_at, past platform payments.
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/gym/support-requests/:
+    get:
+      operationId: gym_support_requests_retrieve
+      description: |-
+        Gym staff (Owner and Manager) support request inbox and creation.
+        Tier-exempt (available on every tier).
+        Reception, Trainer, and Member are refused (403).
+        Suspended/terminated gyms cannot send.
+        Limit 5 new requests per gym per calendar day.
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: gym_support_requests_create
+      description: |-
+        Gym staff (Owner and Manager) support request inbox and creation.
+        Tier-exempt (available on every tier).
+        Reception, Trainer, and Member are refused (403).
+        Suspended/terminated gyms cannot send.
+        Limit 5 new requests per gym per calendar day.
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/gym/support-requests/{id}/:
+    get:
+      operationId: gym_support_requests_retrieve_2
+      description: |-
+        Gym staff detail view and thread reply.
+        Tier-exempt. Max 20 messages per thread.
+        Gym reply on resolved reopens it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: gym_support_requests_create_2
+      description: |-
+        Gym staff detail view and thread reply.
+        Tier-exempt. Max 20 messages per thread.
+        Gym reply on resolved reopens it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/gym/support-requests/{id}/reply/:
+    get:
+      operationId: gym_support_requests_reply_retrieve
+      description: |-
+        Gym staff detail view and thread reply.
+        Tier-exempt. Max 20 messages per thread.
+        Gym reply on resolved reopens it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: gym_support_requests_reply_create
+      description: |-
+        Gym staff detail view and thread reply.
+        Tier-exempt. Max 20 messages per thread.
+        Gym reply on resolved reopens it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - gym
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/gym/trainers/:
     get:
       operationId: gym_trainers_list
@@ -2898,7 +3079,6 @@ paths:
   /api/gym/training-plans/{id}/:
     get:
       operationId: gym_training_plans_retrieve
-      description: Retrieve details of a training plan.
       summary: Get training plan details
       parameters:
       - in: path
@@ -2921,7 +3101,6 @@ paths:
   /api/gym/training-plans/{id}/approve/:
     post:
       operationId: gym_training_plans_approve_create
-      description: Approve a pending training plan draft.
       summary: Approve a training plan draft
       parameters:
       - in: path
@@ -2944,8 +3123,6 @@ paths:
   /api/gym/training-plans/{id}/edit/:
     patch:
       operationId: gym_training_plans_edit_partial_update
-      description: Directly edit exercises or nutrition guidance of a pending training
-        plan draft.
       summary: Directly edit a pending training plan draft
       parameters:
       - in: path
@@ -2979,7 +3156,6 @@ paths:
   /api/gym/training-plans/{id}/reject/:
     post:
       operationId: gym_training_plans_reject_create
-      description: Reject a pending training plan draft and trigger regeneration.
       summary: Reject a training plan draft and regenerate
       parameters:
       - in: path
@@ -3050,6 +3226,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/HealthCheckResponse'
           description: ''
+  /api/media/gym-landing-image/{gym_id}/:
+    post:
+      operationId: media_gym_landing_image_create
+      description: Uploads and optimizes a public landing page photo for a specific
+        slot. Only accessible by gym Owner.
+      summary: Upload gym landing page image
+      parameters:
+      - in: path
+        name: gym_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - media
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadGymLandingImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UploadGymLandingImageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadGymLandingImageResponse'
+          description: ''
+        '400':
+          description: Validation error or missing file
+        '403':
+          description: Forbidden - only Owner permitted
+        '404':
+          description: Tenant mismatch
   /api/media/gym-logo/{gym_id}/:
     post:
       operationId: media_gym_logo_create
@@ -3623,6 +3838,20 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/platform/analytics/overview/:
+    get:
+      operationId: platform_analytics_overview_retrieve
+      description: |-
+        Platform revenue and metrics for Super Admin.
+        Counts confirmed gym_subscription payments only and excludes demo gyms.
+        Excludes demo and terminated gyms from active gym counts.
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/platform/audit-logs/:
     get:
       operationId: platform_audit_logs_list
@@ -3979,6 +4208,29 @@ paths:
           description: Gym not found
         '403':
           description: Forbidden
+  /api/platform/gyms/{gym_id}/details/:
+    patch:
+      operationId: platform_gyms_details_partial_update
+      description: |-
+        Super Admin endpoint to edit gym name, address (location), public contact phone,
+        and contact person's name, phone, email.
+        Explicitly ignores/forbids editing subdomain or owner's email.
+        Restricted to Super Admin only.
+        Platform-level audit logged.
+      parameters:
+      - in: path
+        name: gym_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/platform/gyms/{gym_id}/payment-status/:
     get:
       operationId: platform_gyms_payment_status_retrieve
@@ -4023,6 +4275,90 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/platform/gyms/{gym_id}/reinstate/:
+    post:
+      operationId: platform_gyms_reinstate_create
+      description: |-
+        Super Admin endpoint to reinstate a terminated gym tenant back to suspended (Sprint 35 Block 3).
+        A terminated gym can be reinstated back to 'suspended' only (never directly to active).
+        From suspended, the existing payment and reactivation flow applies.
+      parameters:
+      - in: path
+        name: gym_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/platform/gyms/{gym_id}/renew/:
+    post:
+      operationId: platform_gyms_renew_create
+      description: |-
+        Super Admin endpoint to record a renewal payment and extend gym subscription (Sprint 35).
+        Renewal: Super Admin records a bank_transfer payment (amount, reference);
+        subscription_expires_at extends by one year from the later of the current expiry or today,
+        the lapse flag clears, and a suspended gym is reactivated.
+      parameters:
+      - in: path
+        name: gym_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/platform/gyms/{gym_id}/suspend/:
+    post:
+      operationId: platform_gyms_suspend_create
+      description: Super Admin endpoint to suspend an active gym tenant (Sprint 35).
+      parameters:
+      - in: path
+        name: gym_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/platform/gyms/{gym_id}/terminate/:
+    post:
+      operationId: platform_gyms_terminate_create
+      description: |-
+        Super Admin endpoint to terminate a gym tenant (Sprint 35 Block 3).
+        A gym can move from suspended to terminated only by Super Admin action.
+        Cannot move directly from active to terminated.
+        Requires gym to be currently suspended AND suspension must be at least 7 days old.
+        Requires typing the exact gym subdomain to confirm.
+      parameters:
+      - in: path
+        name: gym_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/platform/gyms/propose-subdomain/:
     get:
       operationId: platform_gyms_propose_subdomain_retrieve
@@ -4039,6 +4375,66 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProposeSubdomainResponse'
           description: ''
+  /api/platform/notices/:
+    get:
+      operationId: platform_notices_retrieve
+      description: |-
+        Super Admin endpoint to list and post platform notices.
+        Broadcasts announcements to targeted gym Owners across any tier.
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: platform_notices_create
+      description: |-
+        Super Admin endpoint to list and post platform notices.
+        Broadcasts announcements to targeted gym Owners across any tier.
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/platform/notices/{id}/:
+    post:
+      operationId: platform_notices_create_2
+      description: Allow explicit POST withdraw endpoint.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    delete:
+      operationId: platform_notices_destroy
+      description: Super Admin endpoint to withdraw a platform notice.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/platform/super-admins/:
     post:
       operationId: platform_super_admins_create
@@ -4072,6 +4468,116 @@ paths:
           description: Validation error
         '403':
           description: Forbidden
+  /api/platform/support-requests/:
+    get:
+      operationId: platform_support_requests_retrieve
+      description: |-
+        Super Admin support requests queue.
+        Filters: status, gym_id, type.
+        Super Admin sees only gym name and request text, never operational data.
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/platform/support-requests/{id}/:
+    get:
+      operationId: platform_support_requests_retrieve_2
+      description: |-
+        Super Admin view and reply to a support request thread.
+        Dispatches bell notification to gym Owner and creating Manager.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: platform_support_requests_create
+      description: |-
+        Super Admin view and reply to a support request thread.
+        Dispatches bell notification to gym Owner and creating Manager.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/platform/support-requests/{id}/reply/:
+    get:
+      operationId: platform_support_requests_reply_retrieve
+      description: |-
+        Super Admin view and reply to a support request thread.
+        Dispatches bell notification to gym Owner and creating Manager.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: platform_support_requests_reply_create
+      description: |-
+        Super Admin view and reply to a support request thread.
+        Dispatches bell notification to gym Owner and creating Manager.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/platform/support-requests/{id}/status/:
+    patch:
+      operationId: platform_support_requests_status_partial_update
+      description: Super Admin change support request status (open, in_progress, resolved).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - platform
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/public/gym-entry/:
     get:
       operationId: public_gym_entry_retrieve
@@ -4839,6 +5345,10 @@ components:
           type: string
           default: ''
           maxLength: 255
+        public_contact_phone:
+          type: string
+          default: ''
+          maxLength: 50
         contact_name:
           type: string
           default: ''
@@ -5384,6 +5894,12 @@ components:
         has_group_classes:
           type: boolean
           readOnly: true
+        has_notices:
+          type: boolean
+          readOnly: true
+        has_expenses:
+          type: boolean
+          readOnly: true
         has_multi_branch:
           type: boolean
           readOnly: true
@@ -5408,6 +5924,10 @@ components:
           type: string
           readOnly: true
           nullable: true
+        landing_customization:
+          type: object
+          additionalProperties: {}
+          readOnly: true
         show_unavailable_equipment:
           type: boolean
           readOnly: true
@@ -5417,6 +5937,8 @@ components:
         telegram_channel:
           type: string
           readOnly: true
+        disabled_roles:
+          readOnly: true
         first_run_dismissed_at:
           type: string
           format: date-time
@@ -5424,15 +5946,19 @@ components:
           nullable: true
       required:
       - brand_color
+      - disabled_roles
       - first_run_dismissed_at
       - freeze_days_allowed
       - freeze_days_cap
       - has_ai_plans
       - has_analytics
+      - has_expenses
       - has_group_classes
       - has_multi_branch
+      - has_notices
       - has_trainer_module
       - is_equipment_list_complete
+      - landing_customization
       - logo
       - member_reminder_days
       - payment_grace_days
@@ -5528,6 +6054,9 @@ components:
         logo:
           type: string
           nullable: true
+        landing_customization:
+          type: object
+          additionalProperties: {}
         phone:
           type: string
         location:
@@ -5542,6 +6071,14 @@ components:
         has_group_classes:
           type: boolean
           default: false
+        tier:
+          type: string
+        is_demo:
+          type: boolean
+          default: false
+        capabilities:
+          type: object
+          additionalProperties: {}
       required:
       - name
       - still_securing
@@ -5561,6 +6098,8 @@ components:
         account_name:
           type: string
           maxLength: 100
+        account_holder_name:
+          type: string
         is_active:
           type: boolean
         created_at:
@@ -5590,6 +6129,8 @@ components:
         account_name:
           type: string
           maxLength: 100
+        account_holder_name:
+          type: string
         is_active:
           type: boolean
       required:
@@ -5632,10 +6173,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/TierEnum'
           readOnly: true
+        is_demo:
+          type: boolean
+          readOnly: true
         currency:
           type: string
           readOnly: true
         location:
+          type: string
+          readOnly: true
+        public_contact_phone:
           type: string
           readOnly: true
         contact_name:
@@ -5661,6 +6208,16 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        suspended_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        lapse_flagged_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -5676,12 +6233,16 @@ components:
       - created_at
       - currency
       - id
+      - is_demo
+      - lapse_flagged_at
       - location
       - name
       - owner_email
+      - public_contact_phone
       - status
       - subdomain
       - subscription_expires_at
+      - suspended_at
       - tier
       - tls_confirmed_at
       - updated_at
@@ -6587,12 +7148,12 @@ components:
           type: array
           items:
             type: integer
-            maximum: 90
-            minimum: 0
-          maxItems: 10
         freeze_days_allowed:
           type: integer
           minimum: 0
+        landing_customization:
+          type: object
+          additionalProperties: {}
     PatchedMemberUpdateRequest:
       type: object
       description: Serializer for updating member profile details by gym staff.
@@ -7307,6 +7868,22 @@ components:
           type: string
       required:
       - detail
+    SlotEnum:
+      enum:
+      - hero
+      - program_strength
+      - program_cardio
+      - program_coaching
+      - program_ai_plans
+      - about
+      type: string
+      description: |-
+        * `hero` - Hero cover banner
+        * `program_strength` - Program: Strength & Hypertrophy
+        * `program_cardio` - Program: Cardio & Fat Loss
+        * `program_coaching` - Program: Trainer Coaching & Metrics
+        * `program_ai_plans` - Program: AI Workout Plans
+        * `about` - About / Facility manifesto
     StaffActionResponse:
       type: object
       description: Response returned upon staff deactivation or reactivation.
@@ -7905,6 +8482,33 @@ components:
           maxLength: 500
       required:
       - condition
+    UploadGymLandingImageRequest:
+      type: object
+      description: Upload serializer for gym public landing page images.
+      properties:
+        slot:
+          $ref: '#/components/schemas/SlotEnum'
+        image:
+          type: string
+          format: binary
+      required:
+      - image
+      - slot
+    UploadGymLandingImageResponse:
+      type: object
+      description: Response returned upon gym landing page image upload.
+      properties:
+        slot:
+          type: string
+        url:
+          type: string
+        landing_customization:
+          type: object
+          additionalProperties: {}
+      required:
+      - landing_customization
+      - slot
+      - url
     UploadGymLogoRequest:
       type: object
       description: Upload serializer for gym logo.
@@ -7975,7 +8579,11 @@ components:
         must_change_password:
           type: boolean
           readOnly: true
+        capabilities:
+          type: string
+          readOnly: true
       required:
+      - capabilities
       - email
       - full_name
       - gym_id
@@ -8029,7 +8637,11 @@ components:
         must_change_password:
           type: boolean
           readOnly: true
+        capabilities:
+          type: string
+          readOnly: true
       required:
+      - capabilities
       - email
       - full_name
       - gym_id
