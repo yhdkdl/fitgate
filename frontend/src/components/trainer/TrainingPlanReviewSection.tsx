@@ -10,6 +10,7 @@ import {
   getPlanPrerequisites,
   listMemberTrainingPlans,
   type MealPatternItem,
+  type NutritionData,
   type PlanDataStructure,
   type PlanPrerequisites,
   type TrainingPlan,
@@ -104,14 +105,41 @@ export const TrainingPlanReviewSection: React.FC<
     }
   };
 
+  const updateNutrition = (
+    updater: (current: NutritionData) => NutritionData
+  ) => {
+    setEditedPlanData((prev) => {
+      if (!prev) return prev;
+      const baseNutrition: NutritionData = JSON.parse(
+        JSON.stringify(prev.nutrition || prev.nutrition_guidance || {})
+      );
+      const nextNutrition = updater(baseNutrition);
+      return {
+        ...prev,
+        nutrition: nextNutrition,
+        ...(prev.nutrition_guidance
+          ? { nutrition_guidance: nextNutrition }
+          : {}),
+      };
+    });
+  };
+
   const handleSaveEdit = async () => {
     if (!currentPlan || !editedPlanData) return;
     setSavingEdit(true);
     setError(null);
     setActionSuccess(null);
     try {
+      const payloadData: PlanDataStructure = {
+        ...editedPlanData,
+        ...(editedPlanData.nutrition
+          ? {}
+          : editedPlanData.nutrition_guidance
+            ? { nutrition: editedPlanData.nutrition_guidance }
+            : {}),
+      };
       const updated = await editTrainingPlan(currentPlan.id, {
-        plan_data: editedPlanData,
+        plan_data: payloadData,
       });
       setPlans((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
       setIsEditing(false);
@@ -446,15 +474,31 @@ export const TrainingPlanReviewSection: React.FC<
                     Edit Draft
                   </Button>
                 ) : (
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={handleSaveEdit}
-                    disabled={savingEdit}
-                  >
-                    {savingEdit ? "Saving..." : "Save Edits"}
-                  </Button>
+                  <>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setEditedPlanData(
+                          JSON.parse(JSON.stringify(currentPlan.plan_data))
+                        );
+                        setIsEditing(false);
+                      }}
+                      disabled={savingEdit}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={handleSaveEdit}
+                      disabled={savingEdit}
+                    >
+                      {savingEdit ? "Saving..." : "Save Edits"}
+                    </Button>
+                  </>
                 )}
 
                 {currentPlan.draft_number < 3 ? (
@@ -711,13 +755,17 @@ export const TrainingPlanReviewSection: React.FC<
                     </div>
 
                     {(() => {
+                      const sourcePlanData =
+                        isEditing && editedPlanData
+                          ? editedPlanData
+                          : currentPlan.plan_data;
                       const nutrition =
-                        currentPlan.plan_data?.nutrition ||
-                        currentPlan.plan_data?.nutrition_guidance;
+                        sourcePlanData?.nutrition ||
+                        sourcePlanData?.nutrition_guidance;
                       const guidanceText =
                         typeof nutrition?.guidance === "string"
                           ? nutrition.guidance
-                          : null;
+                          : "";
                       const fastingNote =
                         nutrition?.fasting_compliance_note ||
                         (Array.isArray(nutrition?.dietary_notes_respected) &&
@@ -725,13 +773,347 @@ export const TrainingPlanReviewSection: React.FC<
                           ? `Dietary choices respected: ${nutrition.dietary_notes_respected.join(
                               ", "
                             )}`
-                          : null);
+                          : "");
                       const dailyPrinciples = Array.isArray(
                         nutrition?.daily_principles
                       )
                         ? nutrition.daily_principles
                         : [];
-                      const hydration = nutrition?.hydration_notes;
+                      const hydration = nutrition?.hydration_notes || "";
+
+                      if (isEditing && editedPlanData) {
+                        const mealPatternsArray = Array.isArray(
+                          nutrition?.meal_patterns
+                        )
+                          ? nutrition.meal_patterns
+                          : null;
+                        const mealPatternsObj =
+                          nutrition?.meal_patterns &&
+                          !Array.isArray(nutrition.meal_patterns) &&
+                          typeof nutrition.meal_patterns === "object"
+                            ? nutrition.meal_patterns
+                            : null;
+
+                        return (
+                          <div className="space-y-4">
+                            <div className="p-2.5 bg-primary/10 border border-primary/30 rounded text-[11px] text-text">
+                              Edit the nutrition guidance and meal patterns
+                              below. Avoid numeric calorie counts or &ldquo;kcal&rdquo;
+                              values.
+                            </div>
+
+                            <div className="bg-surface-2/40 p-3 rounded border border-border space-y-1.5">
+                              <label
+                                htmlFor="nutrition-fasting-note"
+                                className="text-xs font-bold text-text block"
+                              >
+                                Fasting / Dietary Note
+                              </label>
+                              <input
+                                id="nutrition-fasting-note"
+                                type="text"
+                                value={fastingNote}
+                                placeholder="e.g. Vegan options for fasting days"
+                                onChange={(e) =>
+                                  updateNutrition((curr) => ({
+                                    ...curr,
+                                    fasting_compliance_note: e.target.value,
+                                  }))
+                                }
+                                className="w-full bg-surface border border-border rounded px-2.5 py-1.5 text-xs text-text"
+                              />
+                            </div>
+
+                            <div className="bg-surface-2/40 p-3 rounded border border-border space-y-1.5">
+                              <label
+                                htmlFor="nutrition-guidance-text"
+                                className="text-xs font-bold text-text block"
+                              >
+                                Nutrition Strategy
+                              </label>
+                              <textarea
+                                id="nutrition-guidance-text"
+                                rows={3}
+                                value={guidanceText}
+                                placeholder="General Ethiopian whole-food nutrition guidance without calorie numbers"
+                                onChange={(e) =>
+                                  updateNutrition((curr) => ({
+                                    ...curr,
+                                    guidance: e.target.value,
+                                  }))
+                                }
+                                className="w-full bg-surface border border-border rounded px-2.5 py-1.5 text-xs text-text leading-relaxed"
+                              />
+                            </div>
+
+                            <div className="bg-surface-2/40 p-3 rounded border border-border space-y-2">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-text">
+                                  Daily Principles
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateNutrition((curr) => ({
+                                      ...curr,
+                                      daily_principles: [
+                                        ...(Array.isArray(curr.daily_principles)
+                                          ? curr.daily_principles
+                                          : []),
+                                        "",
+                                      ],
+                                    }))
+                                  }
+                                  className="text-[11px] font-semibold text-primary hover:underline"
+                                >
+                                  + Add Principle
+                                </button>
+                              </div>
+                              {dailyPrinciples.length === 0 ? (
+                                <p className="text-[11px] text-text-muted">
+                                  No daily principles added yet.
+                                </p>
+                              ) : (
+                                <div className="space-y-2">
+                                  {dailyPrinciples.map(
+                                    (pr: string, i: number) => (
+                                      <div
+                                        key={i}
+                                        className="flex items-center gap-2"
+                                      >
+                                        <input
+                                          type="text"
+                                          aria-label={`Daily principle ${i + 1}`}
+                                          value={pr}
+                                          onChange={(e) =>
+                                            updateNutrition((curr) => {
+                                              const next = [
+                                                ...(Array.isArray(
+                                                  curr.daily_principles
+                                                )
+                                                  ? curr.daily_principles
+                                                  : []),
+                                              ];
+                                              next[i] = e.target.value;
+                                              return {
+                                                ...curr,
+                                                daily_principles: next,
+                                              };
+                                            })
+                                          }
+                                          className="flex-1 bg-surface border border-border rounded px-2.5 py-1 text-xs text-text"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            updateNutrition((curr) => ({
+                                              ...curr,
+                                              daily_principles: (
+                                                Array.isArray(
+                                                  curr.daily_principles
+                                                )
+                                                  ? curr.daily_principles
+                                                  : []
+                                              ).filter((_, idx) => idx !== i),
+                                            }))
+                                          }
+                                          className="text-[11px] text-danger hover:underline px-1"
+                                        >
+                                          Remove
+                                        </button>
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="bg-surface-2/40 p-3 rounded border border-border space-y-1.5">
+                              <label
+                                htmlFor="nutrition-hydration-notes"
+                                className="text-xs font-bold text-text block"
+                              >
+                                Hydration
+                              </label>
+                              <textarea
+                                id="nutrition-hydration-notes"
+                                rows={2}
+                                value={hydration}
+                                placeholder="e.g. Drink water consistently throughout the day and around training sessions."
+                                onChange={(e) =>
+                                  updateNutrition((curr) => ({
+                                    ...curr,
+                                    hydration_notes: e.target.value,
+                                  }))
+                                }
+                                className="w-full bg-surface border border-border rounded px-2.5 py-1.5 text-xs text-text"
+                              />
+                            </div>
+
+                            <div className="space-y-2 pt-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-text uppercase tracking-wider">
+                                  Suggested Meal Patterns
+                                </span>
+                                {!mealPatternsObj && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateNutrition((curr) => ({
+                                        ...curr,
+                                        meal_patterns: [
+                                          ...(Array.isArray(curr.meal_patterns)
+                                            ? curr.meal_patterns
+                                            : []),
+                                          { meal: "", pattern: "" },
+                                        ],
+                                      }))
+                                    }
+                                    className="text-[11px] font-semibold text-primary hover:underline"
+                                  >
+                                    + Add Meal
+                                  </button>
+                                )}
+                              </div>
+
+                              {mealPatternsArray ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  {mealPatternsArray.map(
+                                    (item: MealPatternItem, i: number) => (
+                                      <div
+                                        key={i}
+                                        className="bg-surface-2/40 p-3 rounded border border-border space-y-2"
+                                      >
+                                        <div className="flex items-center justify-between gap-2">
+                                          <input
+                                            type="text"
+                                            aria-label={`Meal ${i + 1} name`}
+                                            value={item.meal || ""}
+                                            placeholder={`Meal ${i + 1} (e.g. Breakfast)`}
+                                            onChange={(e) =>
+                                              updateNutrition((curr) => {
+                                                const list = Array.isArray(
+                                                  curr.meal_patterns
+                                                )
+                                                  ? [...curr.meal_patterns]
+                                                  : [];
+                                                list[i] = {
+                                                  ...list[i],
+                                                  meal: e.target.value,
+                                                };
+                                                return {
+                                                  ...curr,
+                                                  meal_patterns: list,
+                                                };
+                                              })
+                                            }
+                                            className="flex-1 bg-surface border border-border rounded px-2 py-1 text-xs font-bold text-primary"
+                                          />
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              updateNutrition((curr) => ({
+                                                ...curr,
+                                                meal_patterns: (
+                                                  Array.isArray(
+                                                    curr.meal_patterns
+                                                  )
+                                                    ? curr.meal_patterns
+                                                    : []
+                                                ).filter((_, idx) => idx !== i),
+                                              }))
+                                            }
+                                            className="text-[11px] text-danger hover:underline"
+                                          >
+                                            Remove
+                                          </button>
+                                        </div>
+                                        <textarea
+                                          rows={3}
+                                          aria-label={`Meal ${i + 1} pattern`}
+                                          value={item.pattern || ""}
+                                          placeholder="Describe the meal pattern using Ethiopian staples"
+                                          onChange={(e) =>
+                                            updateNutrition((curr) => {
+                                              const list = Array.isArray(
+                                                curr.meal_patterns
+                                              )
+                                                ? [...curr.meal_patterns]
+                                                : [];
+                                              list[i] = {
+                                                ...list[i],
+                                                pattern: e.target.value,
+                                              };
+                                              return {
+                                                ...curr,
+                                                meal_patterns: list,
+                                              };
+                                            })
+                                          }
+                                          className="w-full bg-surface border border-border rounded px-2 py-1.5 text-xs text-text leading-relaxed"
+                                        />
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              ) : mealPatternsObj ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  {Object.entries(mealPatternsObj).map(
+                                    ([mealKey, items]: [string, unknown]) => (
+                                      <div
+                                        key={mealKey}
+                                        className="bg-surface-2/40 p-3 rounded border border-border space-y-1.5"
+                                      >
+                                        <label
+                                          htmlFor={`meal-pattern-${mealKey}`}
+                                          className="text-xs font-bold text-primary block capitalize"
+                                        >
+                                          {mealKey} Options (one per line)
+                                        </label>
+                                        <textarea
+                                          id={`meal-pattern-${mealKey}`}
+                                          rows={3}
+                                          value={
+                                            Array.isArray(items)
+                                              ? items.join("\n")
+                                              : String(items ?? "")
+                                          }
+                                          onChange={(e) =>
+                                            updateNutrition((curr) => {
+                                              const currObj =
+                                                curr.meal_patterns &&
+                                                !Array.isArray(
+                                                  curr.meal_patterns
+                                                ) &&
+                                                typeof curr.meal_patterns ===
+                                                  "object"
+                                                  ? { ...curr.meal_patterns }
+                                                  : {};
+                                              currObj[mealKey] = e.target.value
+                                                .split("\n")
+                                                .map((line) => line.trimEnd());
+                                              return {
+                                                ...curr,
+                                                meal_patterns: currObj,
+                                              };
+                                            })
+                                          }
+                                          className="w-full bg-surface border border-border rounded px-2 py-1.5 text-xs text-text"
+                                        />
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              ) : (
+                                <p className="text-[11px] text-text-muted">
+                                  No meal patterns yet. Click &ldquo;+ Add Meal&rdquo;
+                                  to add one.
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      }
 
                       return (
                         <div className="space-y-3">

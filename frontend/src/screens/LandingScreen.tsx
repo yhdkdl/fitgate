@@ -435,14 +435,14 @@ export const LandingScreen: React.FC = () => {
 
             <div className="bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4 flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
-                <Building2 className="w-5 h-5" />
+                <TrendingUp className="w-5 h-5" />
               </div>
               <div>
                 <div className="text-sm font-bold text-slate-900 dark:text-white">
-                  Multi-Branch Ready
+                  Expenses &amp; Reports
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Seamless member roaming
+                  Revenue, costs &amp; cash flow
                 </div>
               </div>
             </div>
@@ -696,52 +696,51 @@ export const LandingScreen: React.FC = () => {
                 </div>
               </div>
 
-              {/* Feature 6: Multi-Branch Management */}
+              {/* Feature 6: Expenses & Financial Reports */}
               <div className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden hover:border-blue-300 dark:hover:border-blue-500/50 hover:shadow-lg transition-all flex flex-col justify-between">
                 <div>
                   <div className="h-48 bg-gradient-to-br from-amber-50 via-orange-50 to-white dark:from-slate-800/80 dark:via-slate-900 dark:to-slate-950 border-b border-slate-100 dark:border-slate-800 p-5 flex flex-col justify-between">
                     <div className="flex items-center justify-between">
                       <div className="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-sm">
-                        <Building2 className="w-5 h-5" />
+                        <TrendingUp className="w-5 h-5" />
                       </div>
                       <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">
-                        Unified Tenant
+                        Financial Clarity
                       </span>
                     </div>
                     <div className="space-y-1.5">
                       <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
                         <span className="font-bold text-slate-800 dark:text-slate-100">
-                          Bole Atlas Flagship
+                          Monthly Revenue
                         </span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                          Online
+                          Tracked Live
                         </span>
                       </div>
                       <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between text-xs">
                         <span className="font-bold text-slate-800 dark:text-slate-100">
-                          Kazanchis Studio
+                          Expenses &amp; Net Cash Flow
                         </span>
                         <span className="text-blue-600 dark:text-blue-400 font-semibold">
-                          Roaming Enabled
+                          Audit Ready
                         </span>
                       </div>
                     </div>
                   </div>
                   <div className="p-6">
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      Multi-Branch Gym Networks
+                      Expenses &amp; Financial Reports
                     </h3>
                     <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      Operate multiple gym facilities under one unified domain.
-                      Configure branch-scoped staff accounts and offer
-                      all-access plans allowing members to roam across
-                      locations.
+                      Log rent, utilities, salaries, and maintenance costs
+                      alongside membership revenue. Get clear revenue-by-plan
+                      analytics and exportable financial reports in one place.
                     </p>
                   </div>
                 </div>
                 <div className="px-6 pb-6">
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-                    <span>Centralized Governance</span>
+                    <span>Revenue &amp; Cost Control</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -999,8 +998,7 @@ export const LandingScreen: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-8 items-stretch">
-              {PLATFORM_PRICING_TIERS.filter((tier) => tier.id !== "pro").map(
-                (tier) => {
+              {PLATFORM_PRICING_TIERS.map((tier) => {
                   const isPopular = tier.popular;
                   return (
                     <div
@@ -1080,8 +1078,7 @@ export const LandingScreen: React.FC = () => {
                       </div>
                     </div>
                   );
-                }
-              )}
+                })}
             </div>
           </div>
         </section>

@@ -163,8 +163,10 @@ describe("Sprint 4d: Public Platform Landing Page", () => {
         screen.getByRole("heading", { name: /online & manual payments/i })
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("heading", { name: /multi-branch gym networks/i })
+        screen.getByRole("heading", { name: /expenses & financial reports/i })
       ).toBeInTheDocument();
+      expect(screen.queryByText(/multi-branch/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/roaming/i)).not.toBeInTheDocument();
 
       const chapaImg = screen.getByAltText(/digital payments telebirr chapa/i);
       expect(chapaImg).toHaveAttribute(
@@ -180,7 +182,7 @@ describe("Sprint 4d: Public Platform Landing Page", () => {
         </MemoryRouter>
       );
 
-      // 2 Tiers present (Pro card and price hidden)
+      // 2 Tiers present (Starter and Growth only)
       expect(
         screen.getByRole("heading", { name: /^starter$/i })
       ).toBeInTheDocument();
