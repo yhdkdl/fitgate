@@ -525,18 +525,6 @@ export const TrainerMeasurementsSection: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  data-testid="tab-training-plans"
-                  onClick={() => setActiveTab("training_plans")}
-                  className={`px-4 py-2 text-sm font-semibold border-b-2 transition-colors ${
-                    activeTab === "training_plans"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-text-muted hover:text-text"
-                  }`}
-                >
-                  AI Workout Plans
-                </button>
-                <button
-                  type="button"
                   data-testid="tab-fitness-profile"
                   onClick={() => setActiveTab("fitness_profile")}
                   className={`px-4 py-2 text-sm font-semibold border-b-2 transition-colors ${
@@ -546,6 +534,18 @@ export const TrainerMeasurementsSection: React.FC = () => {
                   }`}
                 >
                   Fitness Profile
+                </button>
+                <button
+                  type="button"
+                  data-testid="tab-training-plans"
+                  onClick={() => setActiveTab("training_plans")}
+                  className={`px-4 py-2 text-sm font-semibold border-b-2 transition-colors ${
+                    activeTab === "training_plans"
+                      ? "border-primary text-primary"
+                      : "border-transparent text-text-muted hover:text-text"
+                  }`}
+                >
+                  AI Workout Plans
                 </button>
               </div>
 
