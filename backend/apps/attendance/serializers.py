@@ -38,7 +38,7 @@ class AttendanceScanRequestSerializer(serializers.Serializer):
     branch_id = serializers.UUIDField(
         required=False,
         allow_null=True,
-        help_text="Optional branch UUID for multi-branch check-ins.",
+        help_text="Optional location identifier (reserved).",
     )
 
     def validate_token(self, value: str) -> str:

@@ -404,7 +404,7 @@ export const DemoRequestSection: React.FC<DemoRequestSectionProps> = ({
                   maxLength={1000}
                   value={leadNotes}
                   onChange={(e) => setLeadNotes(e.target.value)}
-                  placeholder="e.g. Called owner on Monday, requested pricing details for 2 branches..."
+                  placeholder="e.g. Called owner on Monday, requested pricing details for Growth plan..."
                   className="w-full px-3.5 py-2.5 bg-surface text-text placeholder-text-muted border rounded-input border-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                 />
               </FormField>

@@ -411,6 +411,116 @@ describe("Sprint 22 - AI Workout Plan Review & Generation", () => {
     });
   });
 
+  it("allows editing nutrition strategy, fasting note, and meal patterns and saves edits via PATCH", async () => {
+    let savedPayload: Record<string, unknown> | null = null;
+
+    vi.spyOn(global, "fetch").mockImplementation(async (url, init) => {
+      const u = String(url);
+      if (u.includes("/api/gym/members/mem-yoyo/plans/status/")) {
+        return new Response(JSON.stringify(mockPrereqsEligible), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (
+        u.includes(
+          `/api/gym/training-plans/${mockYoyoLiveModelDraftPlan.id}/edit/`
+        )
+      ) {
+        savedPayload = JSON.parse(String(init?.body || "{}"));
+        const updatedPlan = {
+          ...mockYoyoLiveModelDraftPlan,
+          was_edited: true,
+          plan_data: (savedPayload as { plan_data: typeof mockYoyoLiveModelDraftPlan.plan_data }).plan_data,
+        };
+        return new Response(JSON.stringify(updatedPlan), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (u.includes("/api/gym/members/mem-yoyo/plans/")) {
+        return new Response(JSON.stringify([mockYoyoLiveModelDraftPlan]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response("Not found", { status: 404 });
+    });
+
+    render(
+      <TrainingPlanReviewSection memberId="mem-yoyo" memberName="Yoyo Client" />
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: /Edit Draft/i })
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Ethiopian Nutrition/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Edit Draft/i }));
+
+    // Edit nutrition strategy & fasting note
+    const guidanceInput = screen.getByLabelText(/Nutrition Strategy/i);
+    fireEvent.change(guidanceInput, {
+      target: { value: "Prioritize shiro, lentils, and steady hydration." },
+    });
+
+    const fastingInput = screen.getByLabelText(/Fasting \/ Dietary Note/i);
+    fireEvent.change(fastingInput, {
+      target: { value: "Vegan fasting-friendly options on Wed and Fri." },
+    });
+
+    // Edit existing meal pattern & add a new meal
+    const meal1Pattern = screen.getByLabelText(/Meal 1 pattern/i);
+    fireEvent.change(meal1Pattern, {
+      target: { value: "Ful with olive oil and whole wheat bread" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /\+ Add Meal/i }));
+    const mealNames = screen.getAllByLabelText(/Meal \d+ name/i);
+    const mealPatterns = screen.getAllByLabelText(/Meal \d+ pattern/i);
+    const lastIdx = mealNames.length - 1;
+    fireEvent.change(mealNames[lastIdx], { target: { value: "Post-Workout" } });
+    fireEvent.change(mealPatterns[lastIdx], {
+      target: { value: "Besso shake with banana" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Save Edits/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Changes saved to draft/i)
+      ).toBeInTheDocument();
+    });
+
+    const nutrition = (
+      savedPayload as unknown as {
+        plan_data: {
+          nutrition: {
+            guidance: string;
+            fasting_compliance_note: string;
+            meal_patterns: Array<{ meal: string; pattern: string }>;
+          };
+        };
+      }
+    ).plan_data.nutrition;
+
+    expect(nutrition.guidance).toBe(
+      "Prioritize shiro, lentils, and steady hydration."
+    );
+    expect(nutrition.fasting_compliance_note).toBe(
+      "Vegan fasting-friendly options on Wed and Fri."
+    );
+    expect(nutrition.meal_patterns[0].pattern).toBe(
+      "Ful with olive oil and whole wheat bread"
+    );
+    expect(nutrition.meal_patterns[lastIdx]).toEqual({
+      meal: "Post-Workout",
+      pattern: "Besso shake with banana",
+    });
+  });
+
   it("renders 'Waiting for your trainer' when member has assigned trainer and active plan but no approved plan yet", async () => {
     vi.spyOn(global, "fetch").mockImplementation(async (url) => {
       const u = String(url);
