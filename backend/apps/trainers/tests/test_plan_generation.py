@@ -990,3 +990,97 @@ def test_generate_plan_multi_focus_distribution(
     session_focuses = [s["focus"].lower() for s in plan.plan_data["sessions"]]
     assert any("upper body" in f for f in session_focuses)
     assert any("legs" in f for f in session_focuses)
+
+
+def test_default_ai_provider_selection_and_model_ordering(settings, monkeypatch):
+    from apps.trainers.ai.mock_provider import MockAIPlanProvider
+    from apps.trainers.services import get_default_ai_provider
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    settings.USE_MOCK_AI_PROVIDER = False
+    settings.GEMINI_API_KEY = ""
+    settings.OPENROUTER_API_KEY = ""
+    settings.GEMINI_MODELS = ["gemini-a", "gemini-b"]
+    settings.OPENROUTER_MODELS = ["or/model-1:free", "or/model-2:free"]
+
+    # 1. No keys -> Mock
+    assert isinstance(get_default_ai_provider(), MockAIPlanProvider)
+
+    # 2. Gemini only -> LiteLLM with Gemini models only
+    settings.GEMINI_API_KEY = "gem-key"
+    prov = get_default_ai_provider()
+    assert isinstance(prov, LiteLLMAIPlanProvider)
+    assert prov.ordered_models == ["gemini/gemini-a", "gemini/gemini-b"]
+
+    # 3. OpenRouter only -> LiteLLM with OpenRouter models only
+    settings.GEMINI_API_KEY = ""
+    settings.OPENROUTER_API_KEY = "or-key"
+    prov = get_default_ai_provider()
+    assert isinstance(prov, LiteLLMAIPlanProvider)
+    assert prov.ordered_models == [
+        "openrouter/or/model-1:free",
+        "openrouter/or/model-2:free",
+    ]
+
+    # 4. Both keys -> Gemini first, OpenRouter fallback
+    settings.GEMINI_API_KEY = "gem-key"
+    settings.OPENROUTER_API_KEY = "or-key"
+    prov = get_default_ai_provider()
+    assert isinstance(prov, LiteLLMAIPlanProvider)
+    assert prov.ordered_models == [
+        "gemini/gemini-a",
+        "gemini/gemini-b",
+        "openrouter/or/model-1:free",
+        "openrouter/or/model-2:free",
+    ]
+
+    # 5. USE_MOCK_AI_PROVIDER=True forces Mock even when keys are set
+    settings.USE_MOCK_AI_PROVIDER = True
+    assert isinstance(get_default_ai_provider(), MockAIPlanProvider)
+
+
+def test_provider_walks_past_three_failures_to_fourth_fallback(
+    db, gym_tenant, active_member
+):
+    import json
+
+    from apps.trainers.ai.mock_provider import MockAIPlanProvider
+    from apps.trainers.rules_engine import build_ai_generation_context
+
+    ctx = build_ai_generation_context(
+        member=active_member,
+        gym=gym_tenant,
+        week_start_date=timezone.localdate(),
+    )
+    ctx["gym_id"] = str(gym_tenant.id)
+
+    valid_plan_json = json.dumps(MockAIPlanProvider().generate_plan(ctx)["plan_data"])
+    provider = LiteLLMAIPlanProvider(
+        ordered_models=[
+            "gemini/m1",
+            "gemini/m2",
+            "openrouter/m3:free",
+            "openrouter/m4:free",
+        ],
+        timeout_seconds=5,
+    )
+
+    called_models = []
+
+    def fake_invoke(model, messages):
+        called_models.append(model)
+        if model != "openrouter/m4:free":
+            raise Exception("temporary error")
+        return valid_plan_json
+
+    with patch.object(provider, "_invoke_model", side_effect=fake_invoke):
+        result = provider.generate_plan(ctx)
+
+    assert called_models == [
+        "gemini/m1",
+        "gemini/m2",
+        "openrouter/m3:free",
+        "openrouter/m4:free",
+    ]
+    assert result["model_name"] == "openrouter/m4:free"

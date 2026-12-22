@@ -593,18 +593,25 @@ def get_plan_generation_prerequisites(
 
 
 def get_default_ai_provider():
-    """Returns configured AI provider: Mock provider if specified/offline, else LiteLLM provider."""
+    """Returns configured AI provider: Mock provider if disabled or no API keys set, else LiteLLM provider."""
     from apps.trainers.ai.litellm_provider import LiteLLMAIPlanProvider
     from apps.trainers.ai.mock_provider import MockAIPlanProvider
 
     use_mock = getattr(settings, "USE_MOCK_AI_PROVIDER", False)
-    api_key = getattr(
-        settings, "OPENROUTER_API_KEY", os.environ.get("OPENROUTER_API_KEY", "")
-    )
+    gemini_key = (
+        getattr(settings, "GEMINI_API_KEY", "") or os.environ.get("GEMINI_API_KEY", "")
+    ).strip()
+    openrouter_key = (
+        getattr(settings, "OPENROUTER_API_KEY", "")
+        or os.environ.get("OPENROUTER_API_KEY", "")
+    ).strip()
 
-    if use_mock or not api_key:
+    if use_mock or (not gemini_key and not openrouter_key):
         return MockAIPlanProvider()
-    return LiteLLMAIPlanProvider()
+    return LiteLLMAIPlanProvider(
+        api_key=openrouter_key,
+        gemini_api_key=gemini_key,
+    )
 
 
 def generate_training_plan(

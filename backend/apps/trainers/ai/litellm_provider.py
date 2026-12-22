@@ -170,6 +170,15 @@ class LiteLLMAIPlanProvider(BaseAIPlanProvider):
     timeout handling, schema validation, and lightweight failure accounting.
     """
 
+    DEFAULT_GEMINI_MODELS = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
+    ]
+    DEFAULT_OPENROUTER_MODELS = [
+        "nvidia/nemotron-3.5-super-vl:free",
+        "google/gemma-4-26b-a4b-it:free",
+    ]
+
     def __init__(
         self,
         ordered_models: Optional[List[str]] = None,
@@ -177,12 +186,20 @@ class LiteLLMAIPlanProvider(BaseAIPlanProvider):
         api_key: Optional[str] = None,
         gemini_api_key: Optional[str] = None,
     ):
-        self.gemini_api_key = gemini_api_key or getattr(
-            settings, "GEMINI_API_KEY", os.environ.get("GEMINI_API_KEY", "")
-        )
-        self.api_key = api_key or getattr(
-            settings, "OPENROUTER_API_KEY", os.environ.get("OPENROUTER_API_KEY", "")
-        )
+        self.gemini_api_key = (
+            gemini_api_key
+            if gemini_api_key is not None
+            else getattr(
+                settings, "GEMINI_API_KEY", os.environ.get("GEMINI_API_KEY", "")
+            )
+        ).strip()
+        self.api_key = (
+            api_key
+            if api_key is not None
+            else getattr(
+                settings, "OPENROUTER_API_KEY", os.environ.get("OPENROUTER_API_KEY", "")
+            )
+        ).strip()
         self.timeout_seconds = timeout_seconds
 
         if ordered_models is not None:
@@ -190,17 +207,26 @@ class LiteLLMAIPlanProvider(BaseAIPlanProvider):
         else:
             models = []
             if self.gemini_api_key:
-                # Primary Google AI Studio Gemini models (fast, reliable quota)
-                models.extend(
-                    ["gemini/gemini-3.5-flash-lite", "gemini/gemini-3.5-flash"]
+                gemini_models = getattr(
+                    settings, "GEMINI_MODELS", self.DEFAULT_GEMINI_MODELS
                 )
-            # Working OpenRouter fallback models
-            models.extend(
-                [
-                    "openrouter/nvidia/nemotron-3.5-super-vl:free",
-                    "openrouter/google/gemma-4-26b-a4b-it:free",
-                ]
-            )
+                for m in gemini_models:
+                    m = m.strip()
+                    if not m:
+                        continue
+                    models.append(m if m.startswith("gemini/") else f"gemini/{m}")
+
+            if self.api_key:
+                openrouter_models = getattr(
+                    settings, "OPENROUTER_MODELS", self.DEFAULT_OPENROUTER_MODELS
+                )
+                for m in openrouter_models:
+                    m = m.strip()
+                    if not m:
+                        continue
+                    models.append(
+                        m if m.startswith("openrouter/") else f"openrouter/{m}"
+                    )
 
         self.ordered_models = models
 
@@ -425,9 +451,6 @@ class LiteLLMAIPlanProvider(BaseAIPlanProvider):
                         str(exc),
                     )
                     break
-
-            if failed_attempts >= 3:
-                break
 
         # If all attempts failed: send at most ONE in-app notification per gym per day
         self._notify_owner_daily_if_needed(context)

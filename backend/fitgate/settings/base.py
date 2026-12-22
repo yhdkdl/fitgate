@@ -234,16 +234,25 @@ EMAIL_ALLOWED_RECIPIENTS = [
 EMAIL_HOURLY_CAP_PER_GYM = env.int("EMAIL_HOURLY_CAP_PER_GYM", default=100)
 EMAIL_HOURLY_CAP_PLATFORM = env.int("EMAIL_HOURLY_CAP_PLATFORM", default=500)
 
-# OpenRouter / AI Plan Generation Settings
-OPENROUTER_API_KEY = env.str("OPENROUTER_API_KEY", default="")
-GEMINI_API_KEY = env.str("GEMINI_API_KEY", default="")
+# Google AI Studio (Gemini) & OpenRouter AI Plan Generation Settings
+GEMINI_API_KEY = env.str("GEMINI_API_KEY", default="").strip()
+OPENROUTER_API_KEY = env.str("OPENROUTER_API_KEY", default="").strip()
+USE_MOCK_AI_PROVIDER = env.bool("USE_MOCK_AI_PROVIDER", default=False)
 AI_PLAN_PROVIDER = env.str(
-    "AI_PLAN_PROVIDER", default="apps.trainers.ai.litellm_provider.LiteLLMPlanProvider"
+    "AI_PLAN_PROVIDER",
+    default="apps.trainers.ai.litellm_provider.LiteLLMAIPlanProvider",
+)
+GEMINI_MODELS = env.list(
+    "GEMINI_MODELS",
+    default=[
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
+    ],
 )
 OPENROUTER_MODELS = env.list(
     "OPENROUTER_MODELS",
     default=[
-        "google/gemma-4-31b-it:free",
+        "nvidia/nemotron-3.5-super-vl:free",
         "google/gemma-4-26b-a4b-it:free",
     ],
 )
